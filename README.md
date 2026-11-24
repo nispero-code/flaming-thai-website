@@ -1,11 +1,65 @@
 # Flaming Thai website
 
-Static site (plain HTML, CSS and JavaScript, no build step).
+The marketing site for Flaming Thai hot sauces: homepage, recipes, our story, and wholesale & contact.
 
-- `index.html` — homepage
-- `product.html?p=<sauce>` — product pages, data in `products.js`
-- `recipes.html` and `recipe.html?r=<recipe>` — recipes, data in `recipes.js`
-- `site.css`, `site.js` — shared header, footer and buttons
-- `assets/` — photography, bottle cutouts, packshots and tiger artwork
+- **Astro** builds a fully static site into `dist/`.
+- **Cloudflare Workers** serves it. Pages and images come straight from the asset store; only `/api/*` runs code (`worker/index.ts`).
+- **Forms** (wholesale enquiry and newsletter) post to the Worker, which checks Cloudflare Turnstile, rate-limits per IP, validates every field and emails the result through Resend. The visitor's address is set as Reply-To.
 
-To view locally, run `python3 -m http.server` in this folder and open http://localhost:8000.
+Outstanding content and launch steps are in [TODO.md](TODO.md).
+
+## Develop
+
+Needs Node 24 and pnpm. With Nix and direnv, `direnv allow` gives you both; otherwise use the version in `.nvmrc`.
+
+```sh
+pnpm install
+make sops-decrypt                 # writes .env, .dev.vars and .env.prod from their .enc copies
+pnpm dev                          # Astro dev server, pages only (no /api)
+pnpm preview                      # build, then run the real Worker locally with wrangler
+pnpm check                        # type-check the site and the Worker
+```
+
+`pnpm preview` is the one to use for forms. With the Turnstile test keys the spam check always passes, and only on localhost: the Worker refuses test-key results anywhere else. After a rebuild, restart `wrangler dev`, because it doesn't pick up a new `dist/` on its own.
+
+## Secrets
+
+All configuration lives in sops-encrypted dotenv files. The `.enc` copies are committed and the plaintext files are gitignored, the same way as in the Nispero repo:
+
+| File | Used by |
+| --- | --- |
+| `.env` | Astro locally (Turnstile test site key) |
+| `.dev.vars` | the Worker under `pnpm preview` (Turnstile test secret, Resend key) |
+| `.env.prod` | CI deploys: Cloudflare account and token, real Turnstile keys, Resend key, `PUBLIC_INDEXABLE` |
+
+To change a value, run `make sops-decrypt`, edit the plaintext file, then run `make sops-encrypt` and commit the `.enc` file. `.sops.yaml` encrypts to two age keys: the website's own key (`~/.config/flaming-thai/age-key.txt`, which CI also holds) and Roger's Nispero key. Either one can decrypt. Point `SOPS_AGE_KEY_FILE` at whichever you have.
+
+## Where things live
+
+| What | Where |
+| --- | --- |
+| Pages | `src/pages/` |
+| Sauces, recipes, TikTok videos, contact details, stockists | `src/data/` |
+| Wholesale form choices (shared by the page and the Worker) | `src/data/wholesale.ts` |
+| Form sending, Turnstile loading | `src/scripts/forms.ts` |
+| Form endpoints | `worker/index.ts` |
+| Who receives form mail | `vars` in `wrangler.jsonc` |
+| Secrets and deploy config | `.env.prod.enc` (see Secrets) |
+| Security headers | `public/_headers` (plus the hashed CSP Astro writes into each page) |
+| Card and tile colours | `src/data/tones.ts` and `.tone-*` in `src/styles/global.css` |
+
+Colours are classes rather than `style=""` attributes because the Content Security Policy doesn't allow inline styles.
+
+A photo still to come is a `<PhotoNeeded>` block; replace it with an `<Image>` once the photo arrives. A recipe photo goes in `src/assets/recipes/` and its import in `src/data/recipes.ts`.
+
+## Deploy
+
+Every push to `main` builds, type-checks and deploys through GitHub Actions (`.github/workflows/deploy.yml`). Pull requests build and check, but don't deploy.
+
+One-time setup:
+
+In GitHub, create a `production` environment restricted to the `main` branch. Give it one secret, `SOPS_AGE_KEY`: the full contents of `~/.config/flaming-thai/age-key.txt`. Put it on the environment, not the repository, so pull-request builds can't read it.
+
+On each deploy, CI decrypts `.env.prod.enc`, refuses empty values or a Turnstile test key, builds, uploads `TURNSTILE_SECRET_KEY` and `RESEND_API_KEY` as Worker secrets, and deploys. Pull requests build with Turnstile's public test key and never see a secret.
+
+Until launch the site sends `noindex` and a blocking `robots.txt`. At launch, set `PUBLIC_INDEXABLE=true` in `.env.prod`, re-encrypt and push.

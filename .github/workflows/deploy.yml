@@ -1,0 +1,82 @@
+name: Build and deploy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Never cancel a deploy half-way; superseded PR builds can go.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DEPLOY: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+  SOPS_VERSION: v3.13.3
+  SOPS_SHA256: e5bec3346a873ae91d871550f3e698c1aad962aff462a080e40f25fde17fef6b
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Only deploys run in the production environment, which holds SOPS_AGE_KEY and is limited to main.
+    environment: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && 'production' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Load production config from .env.prod.enc
+        if: env.DEPLOY == 'true'
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SOPS_AGE_KEY" ]; then echo "::error::The production environment has no SOPS_AGE_KEY secret (see README)."; exit 1; fi
+          curl -fsSLo /tmp/sops "https://github.com/getsops/sops/releases/download/${SOPS_VERSION}/sops-${SOPS_VERSION}.linux.amd64"
+          echo "${SOPS_SHA256}  /tmp/sops" | sha256sum -c -
+          install -m 755 /tmp/sops /usr/local/bin/sops
+          umask 077
+          sops -d --input-type dotenv --output-type dotenv .env.prod.enc > "$RUNNER_TEMP/env.prod"
+          while IFS='=' read -r key value; do
+            case "$key" in ''|\#*) continue ;; esac
+            if [ -z "$value" ]; then echo "::error::$key is empty in .env.prod.enc"; exit 1; fi
+            echo "::add-mask::$value"
+            echo "$key=$value" >> "$GITHUB_ENV"
+          done < "$RUNNER_TEMP/env.prod"
+          case "$(grep '^PUBLIC_TURNSTILE_SITE_KEY=' "$RUNNER_TEMP/env.prod" | cut -d= -f2)" in
+            1x*|2x*|3x*) echo "::error::PUBLIC_TURNSTILE_SITE_KEY is a Turnstile test key; use the real one."; exit 1 ;;
+          esac
+
+      - name: Use Turnstile's public test key for pull-request builds
+        if: env.DEPLOY != 'true'
+        run: echo "PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA" >> "$GITHUB_ENV"
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm build
+
+      - name: Upload Worker secrets
+        if: env.DEPLOY == 'true'
+        run: |
+          set -euo pipefail
+          umask 077
+          grep -E '^(TURNSTILE_SECRET_KEY|RESEND_API_KEY)=' "$RUNNER_TEMP/env.prod" > "$RUNNER_TEMP/worker-secrets.env"
+          pnpm wrangler secret bulk "$RUNNER_TEMP/worker-secrets.env"
+
+      - name: Deploy to Cloudflare Workers
+        if: env.DEPLOY == 'true'
+        run: pnpm wrangler deploy --message "${GITHUB_SHA::7}"
+
+      - name: Remove decrypted files
+        if: always()
+        run: rm -f "$RUNNER_TEMP/env.prod" "$RUNNER_TEMP/worker-secrets.env"

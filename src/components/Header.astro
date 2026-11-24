@@ -1,0 +1,178 @@
+---
+import { Image } from "astro:assets";
+import logo from "../assets/brand/logo-tiger.png";
+import { NAV, SHOP_HREF } from "../data/site";
+
+interface Props { current?: string | undefined }
+const { current } = Astro.props;
+---
+<header class="site-header">
+  <div class="site-header__bar wrap">
+    <a class="brand" href="/" aria-label="Flaming Thai home">
+      <Image src={logo} alt="" width={46} height={46} densities={[1, 2]} loading="eager" />
+      <span class="brand__word" aria-hidden="true">Flaming Thai</span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul role="list">
+        {NAV.map((item) => (
+          <li><a href={item.href} aria-current={current === item.href ? "page" : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+      <a class="btn btn--gold site-nav__shop" href={SHOP_HREF}>Shop sauces</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>(".menu-toggle");
+  const nav = document.getElementById("site-nav");
+  if (!toggle || !nav) throw new Error("Header markup is missing the menu toggle or nav");
+  const setOpen = (open: boolean) => {
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Close" : "Menu";
+    nav.classList.toggle("is-open", open);
+  };
+  toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
+  nav.addEventListener("click", (event) => {
+    if ((event.target as Element).closest("a")) setOpen(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && nav.classList.contains("is-open")) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+</script>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 20;
+    background: var(--red);
+    color: var(--cream);
+  }
+
+  .site-header__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 94px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+
+  .brand img {
+    width: 46px;
+    height: 46px;
+  }
+
+  .brand__word {
+    font-family: var(--font-wordmark);
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 30px;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .site-nav ul {
+    display: flex;
+    gap: 34px;
+    margin-inline: auto;
+  }
+
+  .site-nav ul a {
+    font-family: var(--font-display);
+    font-size: 16px;
+    line-height: 20px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 2px;
+  }
+
+  .site-nav ul a:hover,
+  .site-nav ul a[aria-current="page"] {
+    text-decoration-line: underline;
+  }
+
+  .menu-toggle {
+    display: none;
+    padding: 8px 0;
+    border: 0;
+    background: none;
+    color: var(--gold);
+    font-family: var(--font-display);
+    font-size: 17px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 960px) {
+    .site-header__bar {
+      min-height: 72px;
+    }
+
+    .brand img {
+      width: 40px;
+      height: 40px;
+    }
+
+    .brand__word {
+      font-size: 22px;
+    }
+
+    .menu-toggle {
+      display: block;
+    }
+
+    .site-nav {
+      display: none;
+      position: absolute;
+      inset: 100% 0 auto;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 28px;
+      padding: 12px var(--gutter) 32px;
+      background: var(--red);
+      box-shadow: 0 24px 30px -24px rgb(43 14 12 / 0.6);
+    }
+
+    .site-nav.is-open {
+      display: flex;
+    }
+
+    .site-nav ul {
+      flex-direction: column;
+      gap: 4px;
+      margin: 0;
+    }
+
+    .site-nav ul a {
+      display: block;
+      padding: 8px 0;
+      font-size: 34px;
+      line-height: 40px;
+    }
+
+    .site-nav__shop {
+      align-self: flex-start;
+    }
+  }
+</style>

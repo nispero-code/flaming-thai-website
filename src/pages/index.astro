@@ -1,0 +1,717 @@
+---
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Tiger from "../components/Tiger.astro";
+import TikTokCard from "../components/TikTokCard.astro";
+import SauceCard from "../components/SauceCard.astro";
+import { SAUCES, sauceHref, sauceNamed } from "../data/sauces";
+import { RECIPES, recipeHref } from "../data/recipes";
+import { TIKTOK_VIDEOS } from "../data/tiktok";
+import { STOCKISTS } from "../data/site";
+import heroPortrait from "../assets/photos/hero-sriracha-portrait.jpg";
+import flatlay from "../assets/photos/sriracha-flatlay.png";
+import life1 from "../assets/photos/life-sriracha.jpg";
+import life2 from "../assets/photos/irl-sriracha-ketchup.jpg";
+import life3 from "../assets/photos/irl-extra-hot-mayo-faded.jpg";
+import life4 from "../assets/photos/irl-sriracha-mayo.jpg";
+
+const TICKER = ["Squeeze it", "Drizzle it", "Dunk it", "Drown it", "Awesome on everything"];
+
+const TILES = [
+  "tone-brick tone-fg-blue",
+  "tone-yellow tone-fg-pink",
+  "tone-blue tone-fg-brick",
+  "tone-pink tone-fg-yellow",
+];
+
+const LIFE = [
+  { photo: life1, sauce: sauceNamed("Sriracha"), alt: "A chef squeezing Flaming Thai Sriracha onto toasted burger buns on a restaurant pass" },
+  { photo: life2, sauce: sauceNamed("Sriracha Ketchup"), alt: "Hands holding a burger at a table with fries and a bottle of Flaming Thai Sriracha Ketchup" },
+  { photo: life3, sauce: sauceNamed("Extra Hot Sriracha Mayo"), alt: "A hand dipping fried chicken into a pot of Extra Hot Sriracha Mayo at a bar table" },
+  { photo: life4, sauce: sauceNamed("Sriracha Mayo"), alt: "A fry dragged through a smear of Flaming Thai Sriracha Mayo, bottle on the table" },
+];
+
+const shuffle = RECIPES.map((r) => ({ word: r.awesomeOn, title: r.title, sauce: r.sauce, time: r.time, href: recipeHref(r) }));
+const first = shuffle.find((r) => r.word === "wings") ?? shuffle[0];
+if (!first) throw new Error("The homepage shuffle needs at least one recipe");
+
+const exclusives = SAUCES.filter((s) => s.checkersExclusive);
+---
+<Base title="Flaming Thai" description="Flaming Thai hot sauces are made in Cape Town from South African chillies. Sriracha, mayo, gochujang, sticky BBQ and sweet chilli: awesome on everything.">
+  <section class="hero">
+    <div class="hero__inner wrap">
+      <div class="hero__copy">
+        <h1 class="display display--xl">Hot sauce<br /> made in<br /> Cape Town</h1>
+        <p class="hero__tag">Awesome on everything.</p>
+      </div>
+      <figure class="hero__photo">
+        <Image src={heroPortrait} alt="A woman holding a bottle of Flaming Thai Sriracha and pointing to it" widths={[390, 520, 780, 1066]} sizes="(max-width: 960px) 82vw, 440px" loading="eager" fetchpriority="high" />
+      </figure>
+    </div>
+  </section>
+
+  <div class="ticker" role="region" aria-label="Banner" data-ticker>
+    <p class="visually-hidden">Squeeze it, drizzle it, dunk it, drown it: awesome on everything.</p>
+    <button class="ticker__pause" type="button" aria-pressed="false" data-ticker-pause>
+      <span class="visually-hidden">Pause the scrolling banner</span>
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 5h3v14H7zM14 5h3v14h-3z" /></svg>
+    </button>
+    <div class="ticker__track" aria-hidden="true">
+      {[0, 1].map(() => (
+        <ul class="ticker__list" role="list">
+          {TICKER.map((phrase) => (
+            <li><span>{phrase}</span><Tiger class="ticker__tiger" /></li>
+          ))}
+        </ul>
+      ))}
+    </div>
+  </div>
+
+  <section class="brand-block" aria-label="Flaming Thai">
+    <div class="brand-block__inner wrap">
+      <div class="brand-block__bottle" aria-hidden="true">
+        <span class="brand-block__word brand-block__word--up">Flaming</span>
+        <Image src={flatlay} alt="" widths={[250, 320]} sizes="(max-width: 960px) 40vw, 250px" loading="lazy" />
+        <span class="brand-block__word">Thai</span>
+      </div>
+      <ul class="tiles" role="list" aria-hidden="true">
+        {TILES.map((tile) => (
+          <li class={`tiles__tile ${tile}`}><Tiger /></li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="rail wrap" aria-label="Flaming Thai on TikTok" role="region">
+      <button class="rail__arrow rail__arrow--prev" type="button" data-rail-step="-1" aria-label="Previous videos">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+      </button>
+      <ul class="rail__track" role="list" data-rail>
+        {TIKTOK_VIDEOS.map((video) => (
+          <li><TikTokCard video={video} sizes="(max-width: 600px) 62vw, 249px" /></li>
+        ))}
+      </ul>
+      <button class="rail__arrow rail__arrow--next" type="button" data-rail-step="1" aria-label="More videos">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+      </button>
+    </div>
+  </section>
+
+  <section class="everything" aria-labelledby="everything-heading">
+    <div class="wrap">
+      <h2 class="display everything__heading" id="everything-heading">Awesome on everything</h2>
+      <ul class="life" role="list">
+        {LIFE.map((panel, index) => (
+          <li class:list={["life__panel", { "is-default": index === LIFE.length - 1 }]} tabindex="0">
+            <Image src={panel.photo} alt={panel.alt} widths={[300, 600, 900]} sizes="(max-width: 960px) 100vw, 842px" loading="lazy" />
+            <a class="life__tag" href={sauceHref(panel.sauce)}>
+              <Image src={panel.sauce.bottle} alt="" height={132} densities={[1, 2]} loading="lazy" />
+              <span><strong>{panel.sauce.name}</strong><span class="life__shop">Shop</span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="range" id="range" aria-labelledby="range-heading">
+    <div class="wrap">
+      <h2 class="display display--section" id="range-heading">The full range</h2>
+      <div class="range__grid">
+        {SAUCES.map((sauce) => <SauceCard sauce={sauce} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="shuffle" aria-labelledby="shuffle-heading">
+    <Tiger class="shuffle__watermark" />
+    <div class="shuffle__inner wrap">
+      <h2 class="display shuffle__heading" id="shuffle-heading">
+        <span>Awesome on</span>
+        <span class="shuffle__word" data-shuffle-word>{first.word}.</span>
+      </h2>
+      <p class="shuffle__caption" data-shuffle-caption aria-live="polite">
+        <a href={first.href}>{first.title}</a> · {first.sauce} · {first.time}
+      </p>
+      <button class="btn btn--black" type="button" data-shuffle-button>
+        Shuffle
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" /></svg>
+      </button>
+    </div>
+    <script type="application/json" id="shuffle-data" set:html={JSON.stringify(shuffle)} />
+  </section>
+
+  <section class="stores" id="stockists" aria-labelledby="stores-heading">
+    <div class="wrap">
+      <h2 class="display display--section" id="stores-heading">Find us in store</h2>
+      <p class="stores__sub">Stocked at every major South African retailer.</p>
+      <ul class="stores__list" role="list">
+        {STOCKISTS.map((store) => <li>{store}</li>)}
+      </ul>
+      <p class="stores__note">
+        Checkers exclusives:{" "}
+        {exclusives.map((sauce, index) => (
+          <>
+            <a href={sauceHref(sauce)}>{sauce.name}</a>{index < exclusives.length - 2 ? ", " : index === exclusives.length - 2 ? " and " : "."}
+          </>
+        ))}
+      </p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  // Banner pause button (WCAG 2.2.2: moving content needs a way to stop it)
+  const ticker = document.querySelector<HTMLElement>("[data-ticker]");
+  const pause = document.querySelector<HTMLButtonElement>("[data-ticker-pause]");
+  if (!ticker || !pause) throw new Error("Homepage ticker markup is incomplete");
+  pause.addEventListener("click", () => {
+    const paused = pause.getAttribute("aria-pressed") !== "true";
+    pause.setAttribute("aria-pressed", String(paused));
+    ticker.classList.toggle("is-paused", paused);
+  });
+
+  // TikTok rail arrows
+  const rail = document.querySelector<HTMLElement>("[data-rail]");
+  if (!rail) throw new Error("Homepage TikTok rail is missing");
+  document.querySelectorAll<HTMLButtonElement>("[data-rail-step]").forEach((button) => {
+    button.addEventListener("click", () => {
+      rail.scrollBy({ left: rail.clientWidth * 0.8 * Number(button.dataset.railStep), behavior: reduceMotion.matches ? "auto" : "smooth" });
+    });
+  });
+
+  // "Awesome on ___" shuffle
+  interface ShuffleItem { word: string; title: string; sauce: string; time: string; href: string }
+  const data = document.getElementById("shuffle-data");
+  const word = document.querySelector<HTMLElement>("[data-shuffle-word]");
+  const caption = document.querySelector<HTMLElement>("[data-shuffle-caption]");
+  const button = document.querySelector<HTMLButtonElement>("[data-shuffle-button]");
+  if (!data || !word || !caption || !button) throw new Error("Homepage shuffle markup is incomplete");
+  const items: ShuffleItem[] = JSON.parse(data.textContent ?? "[]");
+  let current = items.findIndex((item) => `${item.word}.` === word.textContent);
+  button.addEventListener("click", () => {
+    let next = current;
+    while (items.length > 1 && next === current) next = Math.floor(Math.random() * items.length);
+    current = next;
+    const item = items[current];
+    if (!item) return;
+    word.textContent = `${item.word}.`;
+    const link = document.createElement("a");
+    link.href = item.href;
+    link.textContent = item.title;
+    caption.replaceChildren(link, ` · ${item.sauce} · ${item.time}`);
+    if (!reduceMotion.matches) word.animate([{ transform: "scale(0.9) rotate(-3deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.2,1.4,.4,1)" });
+  });
+</script>
+
+<style>
+  /* Hero */
+  .hero {
+    background: var(--red);
+    color: var(--cream);
+  }
+
+  .hero__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 40px;
+    padding-top: clamp(40px, 6.6vw, 96px);
+  }
+
+  .hero__copy {
+    padding-bottom: 112px;
+  }
+
+  .hero__copy h1 {
+    line-height: 0.907;
+  }
+
+  .hero__tag {
+    margin-top: 36px;
+    color: var(--gold);
+    font-family: var(--font-display);
+    font-size: clamp(20px, 1.8vw, 26px);
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .hero__photo {
+    position: relative;
+    z-index: 2;
+    width: clamp(260px, 30.5vw, 440px);
+    margin-bottom: -56px;
+    rotate: 3deg;
+    box-shadow: 0 30px 50px -30px rgb(43 14 12 / 0.55);
+  }
+
+  .hero__photo img {
+    width: 100%;
+    aspect-ratio: 440 / 555;
+    object-fit: cover;
+  }
+
+  /* Ticker */
+  .ticker {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    background: var(--black);
+    color: var(--cream);
+    padding-block: 20px 18px;
+  }
+
+  .ticker.is-paused .ticker__track {
+    animation-play-state: paused;
+  }
+
+  .ticker__pause {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(243 231 211 / 0.12);
+    color: var(--cream);
+    translate: 0 -50%;
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+
+  .ticker:hover .ticker__pause,
+  .ticker__pause:focus-visible,
+  .ticker__pause[aria-pressed="true"] {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .ticker__pause {
+      opacity: 1;
+    }
+  }
+
+  .ticker__track {
+    display: flex;
+    width: max-content;
+    animation: ticker 32s linear infinite;
+  }
+
+  .ticker__list {
+    display: flex;
+    align-items: center;
+  }
+
+  .ticker__list li {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding-left: 30px;
+    font-family: var(--font-display);
+    font-size: clamp(30px, 3vw, 44px);
+    line-height: 1.18;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .ticker :global(.ticker__tiger) {
+    width: 40px;
+    height: 40px;
+    color: var(--hot-pink);
+  }
+
+  @keyframes ticker {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Brand block and tiles */
+  .brand-block {
+    padding-top: 48px;
+    padding-bottom: var(--section-pad);
+    background: var(--cream);
+  }
+
+  .brand-block__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: center;
+  }
+
+  .brand-block__bottle {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: clamp(8px, 2vw, 32px);
+  }
+
+  .brand-block__word {
+    color: var(--red);
+    font-family: var(--font-display);
+    font-size: clamp(96px, 12.5vw, 180px);
+    line-height: 0.8;
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+  }
+
+  .brand-block__word--up {
+    rotate: 180deg;
+  }
+
+  .brand-block__bottle img {
+    width: clamp(130px, 17.4vw, 250px);
+    margin-top: 1em;
+    filter: drop-shadow(-14px 18px 10px rgb(43 14 12 / 0.12));
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 12px;
+  }
+
+  .tiles__tile {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    background: var(--tone);
+    color: var(--tone-fg);
+  }
+
+  .tiles__tile :global(svg) {
+    width: 76%;
+  }
+
+  /* TikTok rail */
+  .rail {
+    position: relative;
+    margin-top: var(--section-pad);
+  }
+
+  .rail__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: clamp(220px, 17.3vw, 249px);
+    gap: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .rail__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rail__track li {
+    scroll-snap-align: start;
+  }
+
+  .rail__arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(243 231 211 / 0.92);
+    box-shadow: 0 2px 10px rgb(43 14 12 / 0.15);
+    color: var(--ink);
+    translate: 0 -50%;
+  }
+
+  .rail__arrow--prev {
+    left: 12px;
+  }
+
+  .rail__arrow--next {
+    right: 12px;
+  }
+
+  /* Awesome on everything */
+  .everything {
+    padding-block: clamp(80px, 10vw, 146px) clamp(80px, 9.7vw, 140px);
+    background: var(--black);
+  }
+
+  .everything__heading {
+    color: var(--hot-pink);
+    font-size: clamp(64px, 12.4vw, 178px);
+    line-height: 0.9;
+    text-align: center;
+  }
+
+  .life {
+    display: flex;
+    gap: 12px;
+    height: clamp(420px, 50vw, 720px);
+    margin-top: clamp(40px, 5.3vw, 76px);
+  }
+
+  .life__panel {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    transition: flex-grow 450ms cubic-bezier(0.3, 0.7, 0.2, 1);
+    outline-offset: 4px;
+  }
+
+  .life__panel.is-default,
+  .life:has(.life__panel:hover, .life__panel:focus-within) .life__panel:is(:hover, :focus-within) {
+    flex-grow: 5.6;
+  }
+
+  .life:has(.life__panel:hover, .life__panel:focus-within) .life__panel.is-default:not(:hover, :focus-within) {
+    flex-grow: 1;
+  }
+
+  .life__panel > :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .life__tag {
+    position: absolute;
+    left: 24px;
+    bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 22px 12px 12px;
+    border-radius: 18px;
+    background: var(--cream);
+    color: var(--red);
+    text-decoration: none;
+    opacity: 0;
+    translate: 0 12px;
+    transition: opacity 250ms ease, translate 250ms ease;
+    white-space: nowrap;
+  }
+
+  .life__tag :global(img) {
+    width: 42px;
+    height: 132px;
+    object-fit: contain;
+  }
+
+  .life__tag strong {
+    display: block;
+    max-width: 6.5em;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 26px;
+    line-height: 26px;
+    text-transform: uppercase;
+    white-space: normal;
+  }
+
+  .life__shop {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--maroon);
+    font-family: var(--font-display);
+    font-size: 14px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .life__panel.is-default .life__tag,
+  .life__panel:is(:hover, :focus-within) .life__tag {
+    opacity: 1;
+    translate: 0;
+  }
+
+  .life:has(.life__panel:hover, .life__panel:focus-within) .life__panel.is-default:not(:hover, :focus-within) .life__tag {
+    opacity: 0;
+  }
+
+  /* Full range */
+  .range {
+    padding-block: var(--section-pad);
+    background: var(--cream);
+  }
+
+  .range__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 288px));
+    gap: 24px;
+    margin-top: 44px;
+  }
+
+  /* Shuffle */
+  .shuffle {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(96px, 10.4vw, 150px);
+    background: var(--brick);
+    text-align: center;
+  }
+
+  .shuffle :global(.shuffle__watermark) {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(760px, 120vw);
+    color: var(--red);
+    opacity: 0.4;
+    translate: -50% -50%;
+  }
+
+  .shuffle__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .shuffle__heading {
+    display: flex;
+    flex-direction: column;
+    color: var(--blue);
+    font-size: clamp(64px, 10vw, 144px);
+    line-height: 0.9;
+  }
+
+  .shuffle__word {
+    display: inline-block;
+    text-shadow: 6px 7px 0 var(--black), 0 0 50px rgb(21 16 16 / 0.35);
+  }
+
+  .shuffle__caption {
+    margin-top: 28px;
+    color: var(--black);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 22px;
+  }
+
+  .shuffle__caption :global(a) {
+    text-underline-offset: 3px;
+  }
+
+  .shuffle .btn {
+    margin-top: 28px;
+  }
+
+  /* Stores */
+  .stores {
+    padding-block: var(--section-pad);
+    background: var(--paper);
+  }
+
+  .stores__sub {
+    margin-top: 20px;
+    font-size: 17px;
+  }
+
+  .stores__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 0;
+    margin-top: 44px;
+    padding-block: 28px;
+    border-block: 3px solid var(--ink);
+  }
+
+  .stores__list li {
+    display: flex;
+    align-items: center;
+    font-family: var(--font-display);
+    font-size: clamp(34px, 4.2vw, 60px);
+    line-height: 1.12;
+    text-transform: uppercase;
+  }
+
+  .stores__list li:not(:last-child)::after {
+    content: "";
+    width: 0.45em;
+    height: 0.45em;
+    margin-inline: 0.6em;
+    border-radius: 50%;
+    background: var(--red);
+  }
+
+  .stores__note {
+    margin-top: 28px;
+    font-size: 16px;
+  }
+
+  .stores__note a {
+    color: var(--red);
+    font-weight: 700;
+    text-underline-offset: 2px;
+  }
+
+  @media (max-width: 960px) {
+    .hero__inner {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    .hero__copy {
+      padding-bottom: 40px;
+    }
+
+    .hero__photo {
+      justify-self: end;
+      width: min(82vw, 440px);
+    }
+
+    .brand-block__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .life {
+      flex-direction: column;
+      height: auto;
+    }
+
+    .life__panel,
+    .life__panel.is-default {
+      flex: none;
+      aspect-ratio: 4 / 3;
+    }
+
+    .life__tag {
+      opacity: 1;
+      translate: 0;
+      left: 12px;
+      bottom: 12px;
+    }
+
+    .life:has(.life__panel:hover, .life__panel:focus-within) .life__panel.is-default:not(:hover, :focus-within) .life__tag {
+      opacity: 1;
+    }
+
+    .rail__arrow {
+      display: none;
+    }
+
+    .range__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticker__track {
+      animation: none;
+    }
+  }
+</style>

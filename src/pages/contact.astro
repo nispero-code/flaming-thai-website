@@ -1,0 +1,415 @@
+---
+import Base from "../layouts/Base.astro";
+import Tiger from "../components/Tiger.astro";
+import { BUSINESS_TYPES, FIELD_LIMITS, MONTHLY_VOLUMES, SAUCE_NAMES } from "../data/wholesale";
+import { CONTACT } from "../data/site";
+---
+<Base title="Wholesale & contact" current="/contact/" description="Flaming Thai supplies restaurants, bars and food service companies throughout South Africa. Send a wholesale enquiry or get in touch with Malinco Foods in Cape Town.">
+  <section class="page-hero">
+    <div class="page-hero__inner wrap">
+      <div>
+        <h1 class="display display--xl contact-hero__title">Wholesale<br /> &amp; contact</h1>
+        <p class="lede page-hero__lede">Our wholesale division supplies restaurants, bars and food service companies throughout South Africa. Fill in the form below and we’ll be in touch, or contact {CONTACT.wholesaleName} directly at <a href={`mailto:${CONTACT.wholesaleEmail}`}>{CONTACT.wholesaleEmail}</a>.</p>
+      </div>
+      <div class="contact-hero__tiger" aria-hidden="true"><Tiger /></div>
+    </div>
+  </section>
+
+  <section class="contact">
+    <div class="contact__inner wrap">
+      <div class="enquiry" id="wholesale">
+        <h2 class="display enquiry__heading" id="enquiry-heading">Wholesale enquiry</h2>
+        <form class="enquiry__form" action="/api/wholesale" method="post" data-form="wholesale" data-success={`Thanks, your enquiry is with ${CONTACT.wholesaleName}. We’ll be in touch within two working days.`} aria-labelledby="enquiry-heading" novalidate>
+          <div class="field">
+            <label class="field__label" for="f-name">Your name <span aria-hidden="true">*</span></label>
+            <input class="field__control" id="f-name" name="name" type="text" autocomplete="name" placeholder="Full name" maxlength={FIELD_LIMITS.name} required />
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-business">Business name <span aria-hidden="true">*</span></label>
+            <input class="field__control" id="f-business" name="business" type="text" autocomplete="organization" placeholder="Restaurant, bar or company" maxlength={FIELD_LIMITS.business} required />
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-email">Email <span aria-hidden="true">*</span></label>
+            <input class="field__control" id="f-email" name="email" type="email" autocomplete="email" placeholder="you@business.co.za" maxlength={FIELD_LIMITS.email} required />
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-phone">Phone <span aria-hidden="true">*</span></label>
+            <input class="field__control" id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="021 000 0000" maxlength={FIELD_LIMITS.phone} pattern="[0-9 ()+.\-]{9,}" required />
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-type">Type of business <span aria-hidden="true">*</span></label>
+            <select class="field__control" id="f-type" name="businessType" required>
+              <option value="" disabled selected>Restaurant, bar, food service…</option>
+              {BUSINESS_TYPES.map((type) => <option>{type}</option>)}
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-city">City / province <span aria-hidden="true">*</span></label>
+            <input class="field__control" id="f-city" name="city" type="text" autocomplete="address-level2" placeholder="e.g. Cape Town, Western Cape" maxlength={FIELD_LIMITS.city} required />
+          </div>
+          <fieldset class="field sauces">
+            <legend class="field__label">Sauces you’re interested in</legend>
+            <details class="sauces__picker" data-sauces>
+              <summary class="field__control sauces__summary"><span data-sauces-summary>Choose one or more</span></summary>
+              <div class="sauces__options">
+                {SAUCE_NAMES.map((sauce) => (
+                  <label class="sauces__option"><input type="checkbox" name="sauces" value={sauce} /> {sauce}</label>
+                ))}
+              </div>
+            </details>
+          </fieldset>
+          <div class="field">
+            <label class="field__label" for="f-volume">Estimated monthly volume</label>
+            <select class="field__control" id="f-volume" name="volume">
+              <option value="" selected>Number of cases</option>
+              {MONTHLY_VOLUMES.map((volume) => <option>{volume}</option>)}
+            </select>
+          </div>
+          <div class="field field--wide">
+            <label class="field__label" for="f-message">Tell us about your business</label>
+            <textarea class="field__control" id="f-message" name="message" rows="6" maxlength={FIELD_LIMITS.message} placeholder="What you serve, how you’d use the sauces, and anything else we should know."></textarea>
+          </div>
+          <div class="hp" aria-hidden="true">
+            <label>Leave this empty <input name="fax_number_2" type="text" tabindex="-1" autocomplete="off" /></label>
+          </div>
+          <div class="field--wide" data-turnstile></div>
+          <div class="enquiry__actions field--wide">
+            <button class="btn" type="submit">Send enquiry</button>
+            <p class="enquiry__note">Fields marked * are required.</p>
+          </div>
+          <p class="enquiry__status field--wide" data-form-status role="status" aria-live="polite"></p>
+          <noscript><p class="enquiry__status field--wide" data-tone="error">This form needs JavaScript. Please email <a href={`mailto:${CONTACT.wholesaleEmail}`}>{CONTACT.wholesaleEmail}</a> instead.</p></noscript>
+        </form>
+      </div>
+
+      <aside class="details" id="contact" aria-label="Contact details">
+        <div class="dom-card chunky">
+          <p class="eyebrow dom-card__eyebrow">Wholesale</p>
+          <p class="display dom-card__name">{CONTACT.wholesaleName}</p>
+          <a class="dom-card__email" href={`mailto:${CONTACT.wholesaleEmail}`}>{CONTACT.wholesaleEmail}</a>
+          <Tiger class="dom-card__tiger" />
+        </div>
+        <div class="details__block">
+          <h2 class="eyebrow details__label">Factory &amp; office</h2>
+          <address>
+            {CONTACT.company}<br />
+            {CONTACT.addressLines.map((line) => <>{line}<br /></>)}
+          </address>
+          <a class="details__link" href={CONTACT.directionsHref} target="_blank" rel="noopener">Get directions</a>
+        </div>
+        <div class="details__block">
+          <h2 class="eyebrow details__label">Office phone</h2>
+          <a class="display details__phone" href={CONTACT.phoneHref}>{CONTACT.phoneDisplay}</a>
+          <p class="details__hours">Office hours {CONTACT.officeHours}</p>
+        </div>
+        <div class="details__block">
+          <h2 class="eyebrow details__label">General enquiries</h2>
+          <a class="details__email" href={`mailto:${CONTACT.generalEmail}`}>{CONTACT.generalEmail}</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Shows which sauces are ticked in the picker's closed state, and closes it on outside click.
+  const picker = document.querySelector<HTMLDetailsElement>("[data-sauces]");
+  const summary = document.querySelector<HTMLElement>("[data-sauces-summary]");
+  const form = picker?.closest("form");
+  if (!picker || !summary || !form) throw new Error("Sauce picker markup is incomplete");
+  const boxes = [...picker.querySelectorAll<HTMLInputElement>("input[type=checkbox]")];
+  const update = () => {
+    const chosen = boxes.filter((box) => box.checked).map((box) => box.value);
+    summary.textContent = chosen.length === 0 ? "Choose one or more" : chosen.length <= 2 ? chosen.join(", ") : `${chosen.length} sauces chosen`;
+    summary.classList.toggle("is-set", chosen.length > 0);
+  };
+  picker.addEventListener("change", update);
+  form.addEventListener("form:sent", update);
+  document.addEventListener("click", (event) => {
+    if (picker.open && !picker.contains(event.target as Node)) picker.open = false;
+  });
+  picker.addEventListener("focusout", (event) => {
+    if (picker.open && !picker.contains(event.relatedTarget as Node | null)) picker.open = false;
+  });
+  picker.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && picker.open) {
+      picker.open = false;
+      picker.querySelector("summary")?.focus();
+    }
+  });
+</script>
+
+<style>
+  .contact-hero__title {
+    line-height: 0.907;
+  }
+
+  .contact-hero__tiger {
+    width: clamp(220px, 36vw, 517px);
+    margin-block: -24px -40px;
+    color: var(--yellow);
+  }
+
+  .contact {
+    padding-block: clamp(64px, 6.9vw, 100px) var(--section-pad);
+    background: var(--paper);
+  }
+
+  .contact__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 820px) minmax(0, 428px);
+    justify-content: space-between;
+    gap: 64px;
+  }
+
+  .enquiry__heading {
+    color: var(--red);
+    font-size: clamp(40px, 3.9vw, 56px);
+    line-height: 1;
+  }
+
+  .enquiry__form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 20px;
+    margin-top: 24px;
+  }
+
+  .field--wide {
+    grid-column: 1 / -1;
+  }
+
+  .hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .sauces {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .sauces legend {
+    padding: 0;
+    margin-bottom: 8px;
+  }
+
+  select.field__control:has(option[value=""]:checked) {
+    color: var(--muted);
+  }
+
+  select.field__control option {
+    color: var(--ink);
+  }
+
+  .sauces__picker {
+    position: relative;
+  }
+
+  .sauces__summary {
+    display: flex;
+    align-items: center;
+    padding-right: 48px;
+    color: var(--muted);
+    list-style: none;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%232b0e0c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 20px center;
+  }
+
+  .sauces__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .sauces__summary:has(.is-set) {
+    color: var(--ink);
+  }
+
+  .sauces__summary span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sauces__options {
+    position: absolute;
+    inset: calc(100% - 2px) 0 auto;
+    z-index: 5;
+    display: grid;
+    gap: 2px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 8px;
+    border: 2px solid var(--ink);
+    background: #fff;
+    box-shadow: 0 12px 24px -12px rgb(43 14 12 / 0.4);
+  }
+
+  .sauces__option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .sauces__option:hover {
+    background: var(--paper);
+  }
+
+  .sauces__option input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--red);
+  }
+
+  .enquiry__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    margin-top: 4px;
+  }
+
+  .enquiry__actions .btn {
+    padding: 16px 34px 15px;
+    font-size: 18px;
+  }
+
+  .enquiry__note {
+    color: var(--maroon);
+    font-size: 14px;
+  }
+
+  .enquiry__status {
+    min-height: 1.5em;
+    font-weight: 700;
+  }
+
+  .enquiry__status[data-tone="error"] {
+    color: var(--red);
+  }
+
+  .enquiry__status[data-tone="success"] {
+    padding: 16px 20px;
+    border: 3px solid var(--green);
+    border-radius: 12px;
+    background: #e1e8d3;
+    color: var(--forest);
+  }
+
+  .dom-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+    padding: 28px;
+    background: var(--yellow);
+  }
+
+  .dom-card__eyebrow {
+    color: var(--ink);
+    letter-spacing: 0.06em;
+  }
+
+  .dom-card__name {
+    color: var(--red);
+    font-size: 40px;
+    line-height: 1;
+  }
+
+  .dom-card__email {
+    position: relative;
+    z-index: 1;
+    align-self: flex-start;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 24px;
+    text-underline-offset: 3px;
+  }
+
+  .dom-card :global(.dom-card__tiger) {
+    position: absolute;
+    right: -26px;
+    bottom: -34px;
+    width: 150px;
+    color: var(--pink);
+  }
+
+  .details__block {
+    margin-top: 36px;
+    padding-top: 28px;
+    border-top: 3px solid var(--ink);
+  }
+
+  .details__label {
+    color: var(--red);
+    letter-spacing: 0.06em;
+  }
+
+  .details address {
+    margin-top: 12px;
+    font-size: 17px;
+    font-style: normal;
+    line-height: 26px;
+  }
+
+  .details__link {
+    display: inline-block;
+    margin-top: 8px;
+    color: var(--red);
+    font-size: 17px;
+    font-weight: 700;
+    text-underline-offset: 3px;
+  }
+
+  .details__phone {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 34px;
+    line-height: 38px;
+    text-decoration: none;
+  }
+
+  .details__hours {
+    margin-top: 8px;
+    color: var(--maroon);
+    font-size: 15px;
+  }
+
+  .details__email {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 17px;
+    font-weight: 700;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 1100px) {
+    .contact__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .contact-hero__tiger {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .enquiry__form {
+      grid-template-columns: 1fr;
+    }
+
+    .enquiry__actions .btn {
+      width: 100%;
+    }
+  }
+</style>

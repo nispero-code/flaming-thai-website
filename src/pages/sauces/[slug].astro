@@ -1,0 +1,337 @@
+---
+// Product page. Layout and styles follow the previous site's product.html, which is the design for
+// this page (the Paper file has no product page).
+import type { GetStaticPaths } from "astro";
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import { SAUCES, STORAGE, sauceHref, type Sauce } from "../../data/sauces";
+import { RECIPES, recipeHref } from "../../data/recipes";
+
+export const getStaticPaths = (() => SAUCES.map((sauce) => ({ params: { slug: sauce.slug }, props: { sauce } }))) satisfies GetStaticPaths;
+
+interface Props {
+  sauce: Sauce;
+}
+const { sauce } = Astro.props;
+
+const recipe = RECIPES.find((r) => r.sauce === sauce.name) ?? null;
+const others = SAUCES.filter((other) => other !== sauce);
+const sizes = `${sauce.sizes.join(" and ")} squeeze bottle`;
+const vegan = sauce.claims.includes("Vegan-friendly");
+const facts: Array<[string, string]> = [
+  ["Size", sizes],
+  ...(sauce.heat ? [["Heat", sauce.heat] as [string, string]] : []),
+  ["Dietary", `${sauce.claims.join(". ")}.`],
+  ["Made", "Handmade in small batches by Malinco Foods, Cape Town"],
+  ["Ingredients", sauce.ingredients],
+  ["Allergens", sauce.allergens],
+  ["Storage", STORAGE],
+];
+const description = `${sauce.title} from Flaming Thai, made in Cape Town. ${sauce.tryOn ? `${sauce.tryOn}.` : ""} ${sizes}.`.replace(/\s+/g, " ").trim();
+const flame = "M6.6 0C7.3 3.4 13 5.8 13 10.7 13 14.3 10.1 17 6.5 17S0 14.3 0 10.9c0-2.6 1.6-4.4 3-5.2-.2 1.6.4 3 1.6 3.6C4.3 5.6 5.4 2.4 6.6 0Z";
+---
+<Base title={sauce.title} description={description}>
+  <div class="product" data-sauce={sauce.slug}>
+    <section class="pdp">
+      <div class="pdp__media">
+        {sauce.photos.map((photo, index) => (
+          <div class:list={["shot", { "shot--pack": photo.kind === "packshot" }]}>
+            <Image src={photo.image} alt={photo.alt} widths={[480, 720, 1000]} sizes="(max-width: 900px) 88vw, 50vw" loading={index === 0 ? "eager" : "lazy"} fetchpriority={index === 0 ? "high" : "auto"} />
+          </div>
+        ))}
+      </div>
+
+      <div class="pdp__info">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/#range">Sauces</a><span aria-hidden="true">/</span><span aria-current="page">{sauce.name}</span>
+        </nav>
+        {vegan && (
+          <svg class="ribbon" viewBox="0 0 120 150" role="img" aria-label="Vegan-friendly">
+            <path class="ribbon__shape" d="M6 0h108v138l-54-22-54 22z" />
+            <g class="ribbon__ink" font-family="Anton, Impact, sans-serif" text-anchor="middle">
+              <path transform="translate(53 18) scale(1.1)" d={flame} />
+              <text x="60" y="70" font-size="25">VEGAN</text>
+              <text x="60" y="96" font-size="18" letter-spacing="1">FRIENDLY</text>
+            </g>
+          </svg>
+        )}
+        <h1 class="display">{sauce.title}</h1>
+        <div class="pdp__desc"><p>{sauce.description}</p></div>
+
+        <ul class="swatches" role="list" aria-label="Choose a sauce">
+          {SAUCES.map((other) => (
+            <li>
+              <a class="swatch" href={sauceHref(other)} data-sauce={other.slug} aria-current={other === sauce ? "page" : undefined} title={other.name} aria-label={other.name}>
+                <Image class="cutout" src={other.bottle} alt="" height={64} densities={[1, 2]} loading="lazy" />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="flavour">Sauce: <b>{sauce.name}</b></p>
+
+        <div class="option"><i aria-hidden="true"></i><span>{sauce.sizes.join(" · ")} squeeze bottle</span></div>
+        <a class="cta" href="/#stockists">{sauce.checkersExclusive ? "Find it at Checkers" : "Find a stockist"}</a>
+        {sauce.checkersExclusive && <p class="exclusive">Available at Checkers only.</p>}
+        <ul class="claims" role="list">
+          {sauce.claims.map((claim) => (
+            <li><svg viewBox="0 0 13 17" aria-hidden="true"><path fill="currentColor" d={flame} /></svg>{claim}</li>
+          ))}
+        </ul>
+
+        <div class="promo">
+          {recipe ? (
+            <>
+              <div>
+                <h2 class="display">{recipe.title}</h2>
+                <p>{sauce.name} · {recipe.time}</p>
+                <a class="promo__btn" href={recipeHref(recipe)}>Get the recipe</a>
+              </div>
+              <div class="promo__frame">
+                {recipe.image.kind === "photo" ? (
+                  <Image src={recipe.image.image} alt={recipe.image.alt} widths={[220, 440]} sizes="220px" loading="lazy" />
+                ) : (
+                  <div class="placeholder"><b>Image needed</b>{recipe.image.brief}</div>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <div>
+                <h2 class="display">Ten sauces. One tiger.</h2>
+                <a class="promo__btn" href="/#range">See the whole range</a>
+              </div>
+              <div class="promo__frame">
+                <div class="promo__trio">
+                  {others.slice(0, 3).map((other) => <Image class="cutout" src={other.bottle} alt="" height={180} densities={[1, 2]} loading="lazy" />)}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+
+    {sauce.uses.length > 0 && (
+      <section class="uses" aria-labelledby="uses-title">
+        <h2 class="display" id="uses-title">Awesome on</h2>
+        <ul role="list">{sauce.uses.map((use) => <li>{use}</li>)}</ul>
+        {sauce.usesNote && <p>{sauce.usesNote}</p>}
+      </section>
+    )}
+
+    <section class="file" aria-labelledby="file-title">
+      <h2 class="display" id="file-title">The sauce file</h2>
+      <dl>
+        {facts.map(([term, value]) => (
+          <div><dt>{term}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="more" aria-labelledby="more-title">
+      <div class="more__head">
+        <h2 class="display" id="more-title">The rest of the range</h2>
+        <div class="more__nav">
+          <button type="button" data-rail-step="-1" aria-label="Previous sauces"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+          <button type="button" data-rail-step="1" aria-label="More sauces"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+        </div>
+      </div>
+      <ul class="rail" role="list" data-rail>
+        {others.map((other) => (
+          <li class="card" data-sauce={other.slug}>
+            <a href={sauceHref(other)}>
+              <div class="card__img"><Image class="cutout" src={other.bottle} alt="" height={240} densities={[1, 2]} loading="lazy" /></div>
+              <h3>{other.name}</h3>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<script>
+  const rail = document.querySelector<HTMLElement>("[data-rail]");
+  if (!rail) throw new Error("Product page range rail is missing");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  document.querySelectorAll<HTMLButtonElement>("[data-rail-step]").forEach((button) => {
+    button.addEventListener("click", () => {
+      rail.scrollBy({ left: rail.clientWidth * 0.8 * Number(button.dataset.railStep), behavior: reduceMotion.matches ? "auto" : "smooth" });
+    });
+  });
+</script>
+
+<style>
+  .product {
+    background: var(--paper);
+  }
+
+  /* ---------- Product hero ---------- */
+  .pdp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .pdp__media { display: flex; flex-direction: column; border-right: 2px solid var(--c); }
+  .shot {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-bottom: 2px solid var(--c);
+    background: var(--tint);
+  }
+  .shot:last-child { border-bottom: 0; }
+  .shot > :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .shot--pack { background: radial-gradient(circle at 50% 45%, #fffaf0 0%, var(--tint) 70%); }
+  /* Packshots are shot on white; multiply drops the white onto the tint. */
+  .shot--pack > :global(img) { object-fit: contain; padding: 5%; mix-blend-mode: multiply; }
+
+  .pdp__info {
+    position: sticky; top: 0;
+    padding: clamp(32px, 3.6vw, 52px) var(--gutter) clamp(48px, 5vw, 72px) clamp(28px, 3.6vw, 52px);
+    color: var(--c);
+  }
+  .crumbs { font-size: 14px; display: flex; gap: 8px; }
+  .crumbs a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; font-weight: 600; }
+  .ribbon { position: absolute; top: 0; right: var(--gutter); width: clamp(96px, 8.5vw, 124px); }
+  .ribbon__shape { fill: var(--tint); stroke: var(--c); stroke-width: 3; }
+  .ribbon__ink { fill: var(--c); }
+  .pdp h1 {
+    font-size: clamp(54px, 6.2vw, 108px);
+    margin-top: 18px;
+    padding-right: clamp(100px, 9vw, 130px);
+  }
+  .pdp__desc {
+    margin-top: 18px;
+    font-stretch: 78%;
+    font-size: clamp(17px, 1.35vw, 20px);
+    line-height: 1.42;
+    max-width: 34em;
+  }
+
+  .swatches { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  .swatch {
+    display: block;
+    width: clamp(58px, 4.6vw, 74px); aspect-ratio: 1; border-radius: 50%;
+    position: relative; overflow: hidden;
+    background: radial-gradient(circle at 50% 40%, #fffaf0 0%, var(--tint) 78%);
+    transition: transform .2s ease;
+  }
+  .swatch :global(img) { --h: 86%; top: 12%; }
+  .swatch:hover { transform: translateY(-3px); }
+  .swatch[aria-current="page"] { box-shadow: 0 0 0 4px var(--paper), 0 0 0 6.5px var(--c); }
+  .flavour { margin-top: 14px; font-size: 14px; }
+  .flavour b { font-weight: 700; }
+
+  .option {
+    display: flex; align-items: center; gap: 14px;
+    margin-top: 24px; padding: 14px 18px;
+    border: 3px solid var(--c);
+    font-stretch: 80%; font-size: 19px;
+  }
+  .option i { width: 20px; height: 20px; border-radius: 50%; background: var(--c); flex: none; }
+  .option span:last-child { margin-left: auto; }
+  .cta {
+    display: block; width: 100%;
+    margin-top: 16px; padding: 17px 20px 15px;
+    border: 3px solid var(--c); border-bottom-width: 7px;
+    text-align: center; text-decoration: none;
+    font-weight: 800; font-size: 18px; letter-spacing: .08em; text-transform: uppercase;
+    transition: background .2s ease, color .2s ease;
+  }
+  .cta:hover { background: var(--c); color: var(--paper); }
+  .exclusive { margin-top: 12px; font-weight: 700; font-size: 15px; }
+  .claims { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 18px; font-size: 14px; font-weight: 600; }
+  .claims li { display: flex; align-items: center; gap: 7px; }
+  .claims svg { width: 11px; height: 14px; flex: none; }
+
+  .promo {
+    display: grid; grid-template-columns: 1fr minmax(0, 220px); gap: 24px; align-items: center;
+    margin-top: 24px; padding: clamp(20px, 2vw, 28px);
+    background: var(--c); color: var(--paper);
+  }
+  .promo h2 { font-size: clamp(30px, 2.8vw, 44px); line-height: .95; }
+  .promo p { margin-top: 8px; font-size: 15px; font-weight: 600; }
+  .promo__btn {
+    display: inline-block; margin-top: 18px; padding: 11px 18px 9px;
+    border: 3px solid var(--paper);
+    text-decoration: none;
+    font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 15px;
+    transition: background .2s ease, color .2s ease;
+  }
+  .promo__btn:hover { background: var(--paper); color: var(--c); }
+  .promo__frame { aspect-ratio: 1; background: var(--paper); padding: 6px; }
+  .promo__frame > :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .promo__frame .placeholder {
+    height: 100%; background: var(--tint); color: var(--c);
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 4px;
+    padding: 12px; font-size: 11.5px; line-height: 1.4;
+  }
+  .promo__frame .placeholder b { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: .05em; font-size: 12px; }
+  .promo__trio { position: relative; height: 100%; background: var(--tint); }
+  .promo__trio :global(img) { --h: 80%; }
+  .promo__trio :global(img:first-child) { right: 46%; }
+  .promo__trio :global(img:last-child) { left: 46%; }
+
+  /* ---------- Awesome on ---------- */
+  .uses { border-top: 2px solid var(--c); color: var(--c); padding: clamp(56px, 7vw, 100px) var(--gutter); }
+  .uses h2 { font-size: clamp(22px, 2vw, 30px); letter-spacing: .02em; }
+  .uses ul { margin-top: 14px; }
+  .uses li { font-family: var(--font-display); text-transform: uppercase; font-size: clamp(56px, 9.6vw, 176px); line-height: .9; }
+  .uses li:nth-child(even) { padding-left: 8vw; }
+  .uses p { margin-top: 26px; font-stretch: 80%; font-size: 20px; }
+
+  /* ---------- Sauce file ---------- */
+  .file {
+    display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px;
+    padding: clamp(56px, 7vw, 100px) var(--gutter);
+    background: var(--tint); color: var(--c);
+    border-top: 2px solid var(--c);
+  }
+  .file h2 { font-size: clamp(44px, 5vw, 84px); }
+  .file dl { margin: 0; border-top: 2px solid var(--c); }
+  .file dl > div { display: grid; grid-template-columns: minmax(110px, 2fr) 5fr; gap: 16px; padding: 14px 0 12px; border-bottom: 2px solid var(--c); }
+  .file dt { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .04em; font-size: 16px; }
+  .file dd { margin: 0; font-size: 16px; color: var(--ink); }
+
+  /* ---------- Rest of the range ---------- */
+  .more { padding: clamp(56px, 7vw, 100px) 0; border-top: 2px solid var(--c); }
+  .more__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding: 0 var(--gutter); margin-bottom: 28px; color: var(--red); }
+  .more__head h2 { font-size: clamp(44px, 5vw, 84px); }
+  .more__nav { display: flex; gap: 10px; }
+  .more__nav button { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid var(--maroon); background: none; color: var(--maroon); display: grid; place-items: center; transition: background .2s, color .2s; }
+  .more__nav button:hover { background: var(--maroon); color: var(--cream); }
+  .rail { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 var(--gutter); scroll-padding: 0 var(--gutter); scrollbar-width: none; }
+  .rail::-webkit-scrollbar { display: none; }
+  .card { flex: 0 0 clamp(200px, 19vw, 280px); scroll-snap-align: start; color: var(--c); }
+  .card a { text-decoration: none; }
+  .card__img {
+    aspect-ratio: 4 / 5; border: 2px solid var(--c); border-radius: 22px;
+    background: radial-gradient(circle at 50% 42%, #fffaf0 0%, var(--tint) 75%);
+    position: relative; overflow: hidden;
+  }
+  .card__img :global(img) { --h: 80%; transition: transform .35s ease; }
+  .card:hover .card__img :global(img) { transform: translateY(-6px) rotate(-3deg); }
+  .card h3 { margin-top: 12px; font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: 24px; line-height: .95; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .pdp { grid-template-columns: 1fr; }
+    .pdp__media {
+      flex-direction: row; overflow-x: auto; scroll-snap-type: x mandatory;
+      border-right: 0; border-bottom: 2px solid var(--c); scrollbar-width: none;
+    }
+    .pdp__media::-webkit-scrollbar { display: none; }
+    .shot { flex: 0 0 88%; scroll-snap-align: start; border-bottom: 0; border-right: 2px solid var(--c); }
+    .shot:last-child { border-right: 0; }
+    .pdp__info { position: relative; padding: 28px var(--gutter) 48px; }
+    .ribbon { top: 0; width: 84px; }
+    .pdp h1 { padding-right: 92px; }
+    .promo { grid-template-columns: 1fr 120px; }
+
+    .file { grid-template-columns: 1fr; }
+    .more__nav { display: none; }
+    .card { flex-basis: 58vw; }
+  }
+  @media (max-width: 520px) {
+    .promo { grid-template-columns: 1fr; }
+    .promo__frame { max-width: 200px; }
+    .file dl > div { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>

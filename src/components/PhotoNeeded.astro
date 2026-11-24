@@ -1,0 +1,72 @@
+---
+// Stand-in for a photo or logo Flaming Thai still has to supply (TODO.md). Remove before launch.
+interface Props {
+  kind: "Image" | "Logo";
+  tone: "green" | "pink";
+  class?: string;
+}
+const { kind, tone, class: className } = Astro.props;
+---
+<div class:list={["needed", `needed--${tone}`, `needed--${kind.toLowerCase()}`, className]}>
+  <p class="needed__title">{kind} needed</p>
+  <p class="needed__brief"><slot /></p>
+</div>
+
+<style>
+  .needed {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 36px;
+    border: 3px dashed var(--needed-line);
+    border-radius: var(--radius-card);
+    background: var(--needed-bg);
+    color: var(--needed-ink);
+  }
+
+  .needed--image {
+    aspect-ratio: 4 / 5;
+    max-height: 780px;
+  }
+
+  .needed--logo {
+    padding: 16px 20px;
+    border-width: 2px;
+    border-radius: 12px;
+  }
+
+  .needed--green {
+    --needed-line: var(--green);
+    --needed-bg: #e1e8d3;
+    --needed-ink: var(--forest);
+  }
+
+  .needed--pink {
+    --needed-line: var(--pink);
+    --needed-bg: #f3dbe8;
+    --needed-ink: var(--plum);
+  }
+
+  .needed__title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    line-height: 28px;
+    text-transform: uppercase;
+  }
+
+  .needed--logo .needed__title {
+    font-size: 16px;
+    line-height: 20px;
+  }
+
+  .needed__brief {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .needed--logo .needed__brief {
+    font-size: 13px;
+    line-height: 19px;
+  }
+</style>

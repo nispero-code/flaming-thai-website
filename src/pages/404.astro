@@ -1,0 +1,26 @@
+---
+import Base from "../layouts/Base.astro";
+import Tiger from "../components/Tiger.astro";
+---
+<Base title="Page not found" noindex description="This page doesn't exist. Head back to Flaming Thai's homepage.">
+  <section class="page-hero not-found">
+    <div class="page-hero__inner wrap">
+      <div>
+        <h1 class="display display--page">Lost the sauce</h1>
+        <p class="lede page-hero__lede">This page doesn’t exist, or it moved. Try the <a href="/">homepage</a>, our <a href="/recipes/">recipes</a> or the <a href="/#range">full range</a>.</p>
+      </div>
+      <div class="not-found__tiger" aria-hidden="true"><Tiger /></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .not-found .page-hero__inner {
+    min-height: 60vh;
+  }
+
+  .not-found__tiger {
+    width: clamp(180px, 26vw, 380px);
+    color: var(--gold);
+  }
+</style>

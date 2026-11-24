@@ -1,0 +1,7 @@
+creation_rules:
+  # .env (local Astro), .dev.vars (local Worker) and .env.prod (deploy). Encrypted to the website's
+  # own key (the one CI holds) and to Roger's Nispero key, so either can decrypt.
+  - path_regex: (\.env(\.prod)?|\.dev\.vars)$
+    age: >-
+      age1nvnufn58st7hyfsktk2f5h5qfkx99anlkcquzp9ms3fm9vrurarstnkwq4,
+      age1nkcrz6e70n62dty9wcvu2lgq7mardcrkv9z35rx0c9h2vp325vjsjcl0jp

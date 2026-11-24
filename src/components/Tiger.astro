@@ -1,0 +1,6 @@
+---
+// The Flaming Thai tiger, traced from the brand artwork. Takes its colour from `color`.
+interface Props { class?: string }
+const { class: className } = Astro.props;
+---
+<svg class:list={["tiger", className]} viewBox="0 0 800 833" aria-hidden="true" focusable="false"><use href="/tiger.svg#tiger" /></svg>

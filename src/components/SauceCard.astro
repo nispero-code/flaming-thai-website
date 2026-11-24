@@ -1,0 +1,83 @@
+---
+import { Image } from "astro:assets";
+import { sauceHref, type Sauce } from "../data/sauces";
+
+interface Props {
+  sauce: Sauce;
+  headingLevel?: 2 | 3;
+}
+const { sauce, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+---
+<a class={`sauce chunky tone-${sauce.card.tone}`} href={sauceHref(sauce)} data-ink={sauce.card.ink}>
+  <div class="sauce__bottle">
+    <Image src={sauce.bottle} alt="" height={268} densities={[1, 2]} loading="lazy" />
+  </div>
+  <Heading class="sauce__name">{sauce.name}</Heading>
+  {sauce.tryOn && <p class="sauce__try">{sauce.tryOn}</p>}
+</a>
+
+<style>
+  .sauce {
+    display: flex;
+    flex-direction: column;
+    min-height: 380px;
+    padding: 18px;
+    background: var(--tone);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .sauce[data-ink="light"] {
+    color: var(--cream);
+  }
+
+  .sauce__bottle {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 10px 0 18px;
+  }
+
+  .sauce__bottle img {
+    width: auto;
+    height: 240px;
+    object-fit: contain;
+    transition: transform 250ms ease;
+  }
+
+  .sauce:is(:hover, :focus-visible) .sauce__bottle img {
+    transform: rotate(-4deg) translateY(-4px);
+  }
+
+  .sauce__name {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 26px;
+    line-height: 25px;
+    text-transform: uppercase;
+  }
+
+  .sauce__try {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 18px;
+  }
+
+  @media (max-width: 600px) {
+    .sauce {
+      min-height: 300px;
+      padding: 14px;
+    }
+
+    .sauce__bottle img {
+      height: 170px;
+    }
+
+    .sauce__name {
+      font-size: 21px;
+      line-height: 21px;
+    }
+  }
+</style>

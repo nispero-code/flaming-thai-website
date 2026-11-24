@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "flaming-thai-website",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-20",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page",
+    // Only the form endpoints run code; every page and image is served straight from the asset store.
+    "run_worker_first": ["/api/*"]
+  },
+  "ratelimits": [
+    { "name": "FORM_LIMITER", "namespace_id": "4101", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "vars": {
+    // Who receives the forms, and who the mails come from. See TODO.md: the client still has to confirm these.
+    "WHOLESALE_TO": "dom@malincofoods.co.za",
+    "NEWSLETTER_TO": "info@malincofoods.co.za",
+    // flamingthai.co.za must be verified in Resend before mail can go out (TODO.md).
+    "MAIL_FROM": "Flaming Thai website <website@flamingthai.co.za>"
+  },
+  // Secrets (set with `wrangler secret put`): RESEND_API_KEY, TURNSTILE_SECRET_KEY
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,244 @@
+---
+// Recipe page. Layout and styles follow the previous site's recipe.html, which is the design for
+// this page (the Paper file has no recipe page).
+import type { GetStaticPaths } from "astro";
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import { RECIPES, categoryId, recipeHref, type Recipe } from "../../data/recipes";
+import { sauceHref, sauceNamed } from "../../data/sauces";
+
+export const getStaticPaths = (() => RECIPES.map((recipe) => ({ params: { slug: recipe.slug }, props: { recipe } }))) satisfies GetStaticPaths;
+
+interface Props {
+  recipe: Recipe;
+}
+const { recipe } = Astro.props;
+const sauce = sauceNamed(recipe.sauce);
+const stats: Array<[string, string]> = [["Time", recipe.time], ...(recipe.serves ? [["Serves", String(recipe.serves)] as [string, string]] : [])];
+// Same sauce first, then the rest, four in total.
+const more = RECIPES.filter((other) => other !== recipe)
+  .toSorted((a, b) => Number(b.sauce === recipe.sauce) - Number(a.sauce === recipe.sauce))
+  .slice(0, 4);
+const description = recipe.intro ?? `${recipe.title}, made with Flaming Thai ${recipe.sauce}. Ready in ${recipe.time}.`;
+---
+<Base title={recipe.title} current="/recipes/" description={description}>
+  <div class="recipe-page" data-sauce={sauce.slug}>
+    <section class="rhero">
+      <div class="rhero__text">
+        <div>
+          <a class="back" href="/recipes/"><span aria-hidden="true">←</span> Back to recipes</a>
+          <h1 class="display">{recipe.title}</h1>
+          {recipe.intro && <p class="intro">{recipe.intro}</p>}
+        </div>
+        <div class="uses">
+          <h2 class="display">This recipe uses</h2>
+          <div class="uses__row">
+            <a class="uses__circle" href={sauceHref(sauce)} tabindex="-1" aria-hidden="true">
+              <Image class="cutout" src={sauce.bottle} alt="" height={160} densities={[1, 2]} loading="eager" />
+            </a>
+            <div>
+              <h3>{sauce.name}</h3>
+              <p>{sauce.sizes.join(" · ")} squeeze bottle</p>
+              <a class="pill" href={sauceHref(sauce)}>View the sauce</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="rhero__media">
+        <div class="frame">
+          {recipe.image.kind === "photo" ? (
+            <Image src={recipe.image.image} alt={recipe.image.alt} widths={[480, 720, 1000]} sizes="(max-width: 900px) 92vw, 46vw" loading="eager" fetchpriority="high" />
+          ) : (
+            <div class="placeholder"><b>Image needed</b>{recipe.image.brief}</div>
+          )}
+        </div>
+        <dl class="stats">
+          {stats.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}
+        </dl>
+      </div>
+    </section>
+
+    <div class="method">
+      <div class="badge" aria-hidden="true">
+        <svg viewBox="0 0 800 833"><use href="/tiger.svg#tiger" /></svg>
+      </div>
+      <section aria-labelledby="ing-title">
+        <h2 class="display" id="ing-title">Ingredients</h2>
+        {recipe.method ? (
+          recipe.method.ingredients.map((group) => (
+            <>
+              <h3>{group.group}</h3>
+              <ul role="list">{group.items.map((item) => <li>{item}</li>)}</ul>
+            </>
+          ))
+        ) : (
+          <p class="tbc">Ingredients to come</p>
+        )}
+      </section>
+      <section aria-labelledby="steps-title">
+        <h2 class="display" id="steps-title">Instructions</h2>
+        {recipe.method ? (
+          recipe.method.steps.map((step, index) => (
+            <>
+              <h3>{index + 1}. {step.head}:</h3>
+              <ul role="list"><li>{step.text}</li></ul>
+            </>
+          ))
+        ) : (
+          <p class="tbc">Method to come</p>
+        )}
+      </section>
+    </div>
+
+    <section class="more" aria-labelledby="more-title">
+      <h2 class="display" id="more-title">You might also like</h2>
+      <ul class="more__grid" role="list">
+        {more.map((other) => {
+          const otherSauce = sauceNamed(other.sauce);
+          return (
+            <li class="mcard" data-sauce={otherSauce.slug}>
+              <a class="mcard__img" href={recipeHref(other)} tabindex="-1" aria-hidden="true">
+                {other.image.kind === "photo" ? (
+                  <Image src={other.image.image} alt="" widths={[320, 640]} sizes="(max-width: 900px) 45vw, 300px" loading="lazy" />
+                ) : (
+                  <Image class="cutout" src={otherSauce.bottle} alt="" height={220} densities={[1, 2]} loading="lazy" />
+                )}
+              </a>
+              <a class="mcard__cat" href={`/recipes/#${categoryId(other.category)}`}>{other.category}</a>
+              <h3><a href={recipeHref(other)}>{other.title}</a></h3>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .recipe-page {
+    background: var(--paper);
+  }
+
+  .tbc {
+    display: inline-block;
+    margin-top: 26px;
+    padding: 6px 10px;
+    border: 1.5px dashed currentColor;
+    border-radius: 6px;
+    font-size: 14px;
+    opacity: 0.75;
+  }
+
+  /* ---------- Top split ---------- */
+  .rhero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 2px solid var(--c); }
+  .rhero__text {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 48px;
+    padding: clamp(32px, 4vw, 60px) clamp(24px, 4vw, 80px);
+    color: var(--c);
+  }
+  .back { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); text-transform: uppercase; font-size: 20px; letter-spacing: .02em; text-decoration: none; }
+  .back:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .rhero h1 { margin-top: 26px; font-size: clamp(48px, 5.4vw, 92px); }
+  .intro { margin-top: 22px; font-stretch: 80%; font-size: clamp(18px, 1.4vw, 21px); line-height: 1.42; max-width: 32em; }
+
+  .uses {
+    border: 2.5px solid var(--c); border-radius: 24px;
+    padding: clamp(20px, 2.4vw, 32px);
+  }
+  .uses h2 { font-size: 22px; letter-spacing: .03em; }
+  .uses__row { display: flex; align-items: center; gap: clamp(20px, 2.6vw, 36px); margin-top: 18px; }
+  .uses__circle {
+    display: block;
+    flex: none; width: clamp(130px, 12vw, 180px); aspect-ratio: 1; border-radius: 50%;
+    position: relative; border: 2.5px solid var(--c); overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, #fffaf0 0%, var(--tint) 75%);
+  }
+  .uses__circle :global(img) { --h: 86%; top: 12%; }
+  .uses h3 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(26px, 2.4vw, 36px); line-height: .95; }
+  .uses p { margin-top: 8px; font-stretch: 80%; font-size: 19px; }
+  .pill {
+    display: inline-block; margin-top: 16px;
+    padding: 14px 26px 12px; border-radius: 999px;
+    background: var(--c); color: var(--paper);
+    font-weight: 800; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; text-decoration: none;
+    transition: transform .15s ease;
+  }
+  .pill:hover { transform: translateY(-2px); }
+
+  .rhero__media { background: var(--c); padding: clamp(20px, 2.4vw, 34px); color: var(--paper); }
+  .frame { aspect-ratio: 1; border: 6px solid var(--paper); border-radius: 18px; overflow: hidden; background: var(--tint); }
+  .frame > :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .frame .placeholder {
+    height: 100%; padding: clamp(20px, 3vw, 40px);
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
+    color: var(--c); font-size: 16px; line-height: 1.5;
+    background: radial-gradient(circle at 50% 35%, #fffaf0 0%, var(--tint) 70%);
+  }
+  .frame .placeholder b { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: .04em; font-size: 22px; }
+  .stats {
+    display: flex; justify-content: center;
+    margin: clamp(20px, 2.4vw, 32px) 0 0;
+    border-top: 2px solid var(--paper); border-bottom: 2px solid var(--paper);
+  }
+  .stats div { flex: 1; text-align: center; padding: 18px 12px 16px; }
+  .stats div + div { border-left: 2px solid var(--paper); }
+  .stats dt { font-weight: 800; letter-spacing: .12em; text-transform: uppercase; font-size: 15px; }
+  .stats dd { margin: 0; font-family: var(--font-display); font-size: 30px; line-height: 1.1; }
+
+  /* ---------- Ingredients / instructions ---------- */
+  .method {
+    position: relative;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    border-top: 2px solid var(--c); border-bottom: 2px solid var(--c);
+    color: var(--c);
+  }
+  .method::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 6px; margin-left: -3px; background: var(--c); }
+  .badge {
+    position: absolute; left: 50%; top: clamp(56px, 6vw, 88px);
+    width: 112px; aspect-ratio: 1; margin-left: -56px; border-radius: 50%;
+    background: var(--paper); border: 3px solid var(--c);
+    display: grid; place-items: center;
+  }
+  .badge svg { width: 70%; color: var(--c); }
+  .method > section { padding: clamp(56px, 6vw, 96px) clamp(24px, 6vw, 104px) clamp(64px, 7vw, 110px) clamp(24px, 6.5vw, 130px); }
+  .method > section + section { padding-left: clamp(24px, 6vw, 96px); padding-right: clamp(24px, 6.5vw, 130px); }
+  .method h2 { font-size: clamp(52px, 5.4vw, 90px); }
+  .method h3 { margin-top: 34px; font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(24px, 2.2vw, 34px); line-height: 1; }
+  .method ul { margin-top: 14px; }
+  .method li {
+    position: relative; padding-left: 26px; margin-top: 12px;
+    font-stretch: 80%; font-size: clamp(18px, 1.4vw, 21px); line-height: 1.45;
+  }
+  .method li::before { content: ""; position: absolute; left: 4px; top: .62em; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+  /* ---------- More recipes ---------- */
+  .more { padding: clamp(64px, 7vw, 110px) var(--gutter); }
+  .more > h2 { font-size: clamp(40px, 4.2vw, 68px); color: var(--red); }
+  .more__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 2.6vw, 48px); margin-top: 32px; }
+  .mcard { color: var(--red); }
+  .mcard a { text-decoration: none; }
+  .mcard__img {
+    aspect-ratio: 1; overflow: hidden;
+    border: 3px solid var(--red); border-bottom-width: 8px; border-radius: 18px;
+    display: block; position: relative;
+    background: radial-gradient(circle at 50% 45%, #fffaf0 0%, var(--tint) 72%);
+  }
+  .mcard__img > :global(img:not(.cutout)) { width: 100%; height: 100%; object-fit: cover; }
+  .mcard__img > :global(img.cutout) { --h: 78%; }
+  .mcard .mcard__cat { display: inline-block; margin-top: 18px; font-size: 15px; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; }
+  .mcard h3 { margin-top: 12px; font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(22px, 2vw, 30px); line-height: .95; }
+
+  @media (max-width: 900px) {
+    .rhero { grid-template-columns: 1fr; }
+    .rhero__media { order: -1; }
+    .method { grid-template-columns: 1fr; }
+    .method::before { display: none; }
+    .badge { display: none; }
+    .method > section + section { border-top: 2px solid var(--c); }
+    .method > section, .method > section + section { padding: 48px var(--gutter); }
+    .more__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) {
+    .uses__row { flex-direction: column; align-items: flex-start; }
+  }
+</style>

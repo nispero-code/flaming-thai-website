@@ -1,0 +1,201 @@
+---
+import Base from "../../layouts/Base.astro";
+import Tiger from "../../components/Tiger.astro";
+import TikTokCard from "../../components/TikTokCard.astro";
+import RecipeCard from "../../components/RecipeCard.astro";
+import { RECIPES, RECIPE_CATEGORIES, categoryId } from "../../data/recipes";
+import { TIKTOK_VIDEOS } from "../../data/tiktok";
+
+const creatorVideos = TIKTOK_VIDEOS.filter((video) => video.recipe !== null);
+---
+<Base title="Recipes" current="/recipes/" description="Recipes from the Flaming Thai kitchen, plus what South Africa's home cooks on TikTok are making with Flaming Thai.">
+  <section class="page-hero">
+    <div class="page-hero__inner wrap">
+      <h1 class="display display--page">Recipes</h1>
+      <p class="lede recipes-hero__lede">Our kitchen’s favourites, plus what TikTok’s home cooks are making with Flaming Thai.</p>
+    </div>
+  </section>
+
+  <section class="kitchen" aria-labelledby="kitchen-heading">
+    <div class="wrap">
+      <h2 class="display display--sub tiger-heading" id="kitchen-heading"><Tiger />Flaming Thai recipes</h2>
+
+      <div class="filters" role="group" aria-label="Show recipes for">
+        <button class="filter" type="button" aria-pressed="true" data-filter="all">All</button>
+        {RECIPE_CATEGORIES.map((category) => (
+          <button class="filter" type="button" aria-pressed="false" data-filter={categoryId(category)}>{category}</button>
+        ))}
+      </div>
+
+      <ul class="recipe-grid" role="list" data-recipe-grid>
+        {RECIPES.map((recipe, index) => <RecipeCard recipe={recipe} eager={index < 4} />)}
+      </ul>
+      <p class="filters__empty" data-recipe-empty hidden>No recipes in this one yet. More are on the way.</p>
+    </div>
+  </section>
+
+  <section class="creators" aria-labelledby="creators-heading">
+    <div class="wrap">
+      <div class="creators__head">
+        <h2 class="display display--sub tiger-heading" id="creators-heading"><Tiger />Creator recipes</h2>
+        <p>Home cooks on TikTok, cooking with Flaming Thai.<br /> Tag #AwesomeOnEverything to be featured.</p>
+      </div>
+      <ul class="creator-grid" role="list">
+        {creatorVideos.map((video) => (
+          <li class="creator">
+            <TikTokCard video={video} sizes="(max-width: 600px) 92vw, (max-width: 960px) 45vw, 314px" />
+            <p class="creator__handle">@{video.handle}</p>
+            <h3 class="creator__title">{video.recipe?.title}</h3>
+            <p class="creator__meta">{video.recipe?.sauce} · Watch on TikTok</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const grid = document.querySelector<HTMLElement>("[data-recipe-grid]");
+  const empty = document.querySelector<HTMLElement>("[data-recipe-empty]");
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+  if (!grid || !empty) throw new Error("Recipes page markup is incomplete");
+  const recipes = [...grid.querySelectorAll<HTMLElement>("[data-category]")];
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      const filter = button.dataset.filter;
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+      let shown = 0;
+      for (const recipe of recipes) {
+        const match = filter === "all" || recipe.dataset.category === filter;
+        recipe.hidden = !match;
+        if (match) shown += 1;
+      }
+      empty.hidden = shown > 0;
+    });
+  }
+
+  // A link like /recipes/#braai opens with that category selected.
+  const fromHash = buttons.find((button) => button.dataset.filter === location.hash.slice(1));
+  fromHash?.click();
+</script>
+
+<style>
+  .recipes-hero__lede {
+    max-width: 430px;
+    padding-top: 40px;
+  }
+
+  .kitchen {
+    padding-block: clamp(64px, 6.7vw, 96px);
+    background: var(--paper);
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .filter {
+    padding: 13px 24px 11px;
+    border: 2.5px solid var(--red);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--red);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 18px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .filter:hover {
+    background: rgb(166 1 0 / 0.08);
+  }
+
+  .filter[aria-pressed="true"] {
+    background: var(--red);
+    color: var(--paper);
+  }
+
+  .recipe-grid,
+  .creator-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 48px 24px;
+    margin-top: 48px;
+  }
+
+  .creator__title {
+    margin-top: 8px;
+    color: var(--red);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 28px;
+    line-height: 0.97;
+    text-transform: uppercase;
+  }
+
+  .filters__empty {
+    margin-top: 32px;
+  }
+
+  .creators {
+    padding-block: clamp(64px, 7.6vw, 110px) var(--section-pad);
+    background: var(--cream);
+  }
+
+  .creators__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 40px;
+  }
+
+  .creators__head > p {
+    font-size: 17px;
+    line-height: 26px;
+    text-align: right;
+  }
+
+  .creator__meta {
+    margin-top: 10px;
+    color: var(--maroon);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+  }
+
+  .creator__handle {
+    margin-top: 16px;
+    color: var(--red);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+
+  @media (max-width: 960px) {
+    .recipes-hero__lede {
+      padding-top: 0;
+    }
+
+    .recipe-grid,
+    .creator-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 40px 16px;
+    }
+
+    .creators__head > p {
+      text-align: left;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .recipe-grid,
+    .creator-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

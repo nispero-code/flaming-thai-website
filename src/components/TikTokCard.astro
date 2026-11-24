@@ -1,0 +1,111 @@
+---
+// A TikTok cover that links to the video. With JavaScript, a click swaps the cover for TikTok's
+// player in place, so nothing loads from TikTok until someone asks to watch.
+import { Image } from "astro:assets";
+import { tiktokUrl, type TikTokVideo } from "../data/tiktok";
+
+interface Props {
+  video: TikTokVideo;
+  sizes: string;
+}
+const { video, sizes } = Astro.props;
+---
+<a class="tiktok-card" href={tiktokUrl(video)} target="_blank" rel="noopener" data-tiktok={video.videoId} aria-label={`Watch @${video.handle} on TikTok: ${video.alt}`}>
+  <Image src={video.cover} alt="" widths={[300, 450, 600]} sizes={sizes} loading="lazy" />
+  <span class="tiktok-card__play" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" d="M8 5.5v13l11-6.5z" /></svg>
+  </span>
+  <span class="tiktok-card__handle">@{video.handle}</span>
+</a>
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>("a[data-tiktok]").forEach((card) => {
+    card.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      const player = document.createElement("iframe");
+      player.src = `https://www.tiktok.com/player/v1/${card.dataset.tiktok}?autoplay=1&rel=0`;
+      player.title = card.getAttribute("aria-label") ?? "TikTok video";
+      player.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
+      player.allowFullscreen = true;
+      player.referrerPolicy = "strict-origin-when-cross-origin";
+      const frame = document.createElement("div");
+      frame.className = "tiktok-card tiktok-card--playing";
+      // Carry Astro's scoped-style attribute over so the card keeps its size and shape.
+      for (const attr of card.attributes) if (attr.name.startsWith("data-astro-cid")) frame.setAttribute(attr.name, attr.value);
+      frame.append(player);
+      card.replaceWith(frame);
+      player.focus();
+    });
+  });
+</script>
+
+<style>
+  .tiktok-card {
+    position: relative;
+    display: block;
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    background: var(--black);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .tiktok-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 400ms ease;
+  }
+
+  .tiktok-card:hover img {
+    transform: scale(1.03);
+  }
+
+  .tiktok-card::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 30%;
+    background: linear-gradient(transparent, rgb(21 16 16 / 0.6));
+    pointer-events: none;
+  }
+
+  .tiktok-card__play {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgb(21 16 16 / 0.6);
+    translate: -50% -50%;
+  }
+
+  .tiktok-card__play svg {
+    translate: 2px 0;
+  }
+
+  .tiktok-card__handle {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    z-index: 1;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 18px;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.tiktok-card--playing) iframe {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: var(--black);
+  }
+</style>

@@ -1,0 +1,39 @@
+// @ts-check
+import { defineConfig, envField } from "astro/config";
+import sitemap from "@astrojs/sitemap";
+
+// The production domain. Canonical URLs, the sitemap and social cards are built from it,
+// so they stay correct while the site is previewed on workers.dev before launch.
+const SITE = "https://flamingthai.co.za";
+
+export default defineConfig({
+  site: SITE,
+  trailingSlash: "always",
+  output: "static",
+  build: { format: "directory", inlineStylesheets: "auto" },
+  integrations: [sitemap()],
+  image: { responsiveStyles: true },
+  // Emit every asset as a file: the CSP has no `data:` for fonts, and files cache across pages.
+  vite: { build: { assetsInlineLimit: 0 } },
+  env: {
+    schema: {
+      PUBLIC_TURNSTILE_SITE_KEY: envField.string({ context: "client", access: "public" }),
+      // Until launch the site must stay out of search engines (it is served from workers.dev).
+      PUBLIC_INDEXABLE: envField.boolean({ context: "client", access: "public", default: false }),
+    },
+  },
+  security: {
+    csp: {
+      algorithm: "SHA-256",
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data:",
+        "font-src 'self'",
+        "connect-src 'self'",
+        "frame-src https://www.tiktok.com https://challenges.cloudflare.com",
+        "object-src 'none'",
+      ],
+      scriptDirective: { resources: ["'self'", "https://challenges.cloudflare.com"] },
+    },
+  },
+});
