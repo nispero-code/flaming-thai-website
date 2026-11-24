@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Image, Picture } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import Tiger from "../components/Tiger.astro";
 import TikTokCard from "../components/TikTokCard.astro";
@@ -44,6 +44,7 @@ const exclusives = SAUCES.filter((s) => s.checkersExclusive);
         <h1 class="display display--xl">Hot sauce<br /> made in<br /> Cape Town</h1>
         <p class="hero__tag">Awesome on everything.</p>
       </div>
+      <!-- WebP, not AVIF: on slow phones AVIF's decode time costs the first paint more than its bytes save. -->
       <figure class="hero__photo">
         <Image src={heroPortrait} alt="A woman holding a bottle of Flaming Thai Sriracha and pointing to it" widths={[390, 520, 780, 1066]} sizes="(max-width: 960px) 82vw, 440px" loading="eager" fetchpriority="high" />
       </figure>
@@ -102,7 +103,7 @@ const exclusives = SAUCES.filter((s) => s.checkersExclusive);
       <ul class="life" role="list">
         {LIFE.map((panel, index) => (
           <li class:list={["life__panel", { "is-default": index === LIFE.length - 1 }]} tabindex="0">
-            <Image src={panel.photo} alt={panel.alt} widths={[300, 600, 900]} sizes="(max-width: 960px) 100vw, 842px" loading="lazy" />
+            <Picture formats={["avif", "webp"]} src={panel.photo} alt={panel.alt} widths={[300, 600, 900]} sizes="(max-width: 960px) 100vw, 842px" loading="lazy" />
             <a class="life__tag" href={sauceHref(panel.sauce)}>
               <Image src={panel.sauce.bottle} alt="" height={132} densities={[1, 2]} loading="lazy" />
               <span><strong>{panel.sauce.name}</strong><span class="life__shop">Shop</span></span>
@@ -477,7 +478,7 @@ const exclusives = SAUCES.filter((s) => s.checkersExclusive);
     flex-grow: 1;
   }
 
-  .life__panel > :global(img) {
+  .life__panel :global(img:not(.life__tag img)) {
     width: 100%;
     height: 100%;
     object-fit: cover;

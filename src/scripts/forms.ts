@@ -104,4 +104,26 @@ function setUpForm(form: HTMLFormElement): void {
   });
 }
 
-document.querySelectorAll<HTMLFormElement>("form[data-form]").forEach(setUpForm);
+// Screen readers learn a field is invalid at the same moment it turns red (CSS :user-invalid), not
+// as soon as an empty required field is focused. aria-invalid starts at "false" because Firefox and
+// Safari otherwise announce empty required fields as invalid on page load.
+function syncInvalid(field: EventTarget | null): void {
+  if (!(field instanceof HTMLInputElement || field instanceof HTMLSelectElement || field instanceof HTMLTextAreaElement)) return;
+  if (field.type === "hidden" || field.closest(".hp")) return;
+  field.setAttribute("aria-invalid", String(field.matches(":user-invalid")));
+}
+
+function trackValidity(form: HTMLFormElement): void {
+  for (const field of form.elements) syncInvalid(field);
+  for (const type of ["blur", "change", "invalid"]) form.addEventListener(type, (event) => syncInvalid(event.target), true);
+  form.addEventListener("input", (event) => {
+    if (event.target instanceof Element && event.target.getAttribute("aria-invalid") === "true") syncInvalid(event.target);
+  });
+  // :user-invalid clears only after the reset event has run.
+  form.addEventListener("reset", () => setTimeout(() => { for (const field of form.elements) syncInvalid(field); }));
+}
+
+document.querySelectorAll<HTMLFormElement>("form[data-form]").forEach((form) => {
+  setUpForm(form);
+  trackValidity(form);
+});

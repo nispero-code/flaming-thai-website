@@ -1,11 +1,14 @@
 ---
 import "../styles/global.css";
 import antonWoff2 from "@fontsource/anton/files/anton-latin-400-normal.woff2?url";
+import wordmarkWoff2 from "@fontsource/roboto-slab/files/roboto-slab-latin-900-normal.woff2?url";
 import { PUBLIC_INDEXABLE } from "astro:env/client";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import socialCard from "../assets/photos/hero-sriracha-portrait.jpg";
 import { getImage } from "astro:assets";
+import logoImage from "../assets/brand/logo-tiger.png";
+import { organization, toScript, website, type JsonLd } from "../lib/structured-data";
 
 interface Props {
   title: string;
@@ -14,13 +17,18 @@ interface Props {
   current?: string;
   /** Pages that must never be indexed or treated as canonical (e.g. the 404). */
   noindex?: boolean;
+  /** schema.org entries for this page; the organisation and website are added on every page. */
+  structuredData?: JsonLd[];
 }
 
-const { title, description, current, noindex = false } = Astro.props;
+const { title, description, current, noindex = false, structuredData = [] } = Astro.props;
 const fullTitle = title === "Flaming Thai" ? "Flaming Thai — Hot sauce made in Cape Town" : `${title} — Flaming Thai`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const card = await getImage({ src: socialCard, width: 1200, height: 630, fit: "cover", format: "jpg" });
 const cardUrl = new URL(card.src, Astro.site);
+if (!Astro.site) throw new Error("astro.config `site` must be set");
+const logo = await getImage({ src: logoImage, width: 240, format: "png" });
+const jsonLd = noindex ? null : toScript([organization(Astro.site, logo.src), website(Astro.site), ...structuredData]);
 ---
 <!doctype html>
 <html lang="en-ZA">
@@ -38,6 +46,7 @@ const cardUrl = new URL(card.src, Astro.site);
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="preload" href={antonWoff2} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={wordmarkWoff2} as="font" type="font/woff2" crossorigin />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Flaming Thai" />
@@ -50,6 +59,15 @@ const cardUrl = new URL(card.src, Astro.site);
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="A woman holding a bottle of Flaming Thai Sriracha" />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- Prerender a page when the visitor hovers or presses a link to it, so it opens instantly. Chrome
+         and Edge only; other browsers ignore it. -->
+    <script type="speculationrules" is:inline set:html={JSON.stringify({
+      prerender: [{
+        where: { and: [{ href_matches: "/*" }, { not: { href_matches: "/api/*" } }] },
+        eagerness: "moderate",
+      }],
+    })} />
+    {jsonLd && <script type="application/ld+json" is:inline set:html={jsonLd} />}
     <slot name="head" />
   </head>
   <body>

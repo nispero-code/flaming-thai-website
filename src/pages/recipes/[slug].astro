@@ -2,7 +2,8 @@
 // Recipe page. Layout and styles follow the previous site's recipe.html, which is the design for
 // this page (the Paper file has no recipe page).
 import type { GetStaticPaths } from "astro";
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
+import { absolute, breadcrumbs, type JsonLd } from "../../lib/structured-data";
 import Base from "../../layouts/Base.astro";
 import { RECIPES, categoryId, recipeHref, type Recipe } from "../../data/recipes";
 import { sauceHref, sauceNamed } from "../../data/sauces";
@@ -19,9 +20,35 @@ const stats: Array<[string, string]> = [["Time", recipe.time], ...(recipe.serves
 const more = RECIPES.filter((other) => other !== recipe)
   .toSorted((a, b) => Number(b.sauce === recipe.sauce) - Number(a.sauce === recipe.sauce))
   .slice(0, 4);
+if (!Astro.site) throw new Error("astro.config `site` must be set");
+const site = Astro.site;
+// Google only shows recipe results with a photo, ingredients and a method, so the Recipe entry waits
+// until the recipe has all three.
+const recipeData: JsonLd[] = [];
+if (recipe.method && recipe.image.kind === "photo") {
+  const photo = await getImage({ src: recipe.image.image, width: 1200, format: "jpg" });
+  recipeData.push({
+    "@type": "Recipe",
+    name: recipe.title,
+    image: absolute(photo.src, site),
+    description: recipe.intro ?? undefined,
+    author: { "@id": absolute("/#organization", site) },
+    recipeCategory: recipe.category,
+    recipeYield: recipe.serves ? `${recipe.serves} servings` : undefined,
+    recipeIngredient: recipe.method.ingredients.flatMap((group) => group.items),
+    recipeInstructions: recipe.method.steps.map((step) => ({ "@type": "HowToStep", name: step.head, text: step.text })),
+  });
+}
+const structuredData = [
+  ...recipeData,
+  breadcrumbs(site, [
+    { name: "Recipes", path: "/recipes/" },
+    { name: recipe.title, path: recipeHref(recipe) },
+  ]),
+];
 const description = recipe.intro ?? `${recipe.title}, made with Flaming Thai ${recipe.sauce}. Ready in ${recipe.time}.`;
 ---
-<Base title={recipe.title} current="/recipes/" description={description}>
+<Base title={recipe.title} current="/recipes/" description={description} structuredData={structuredData}>
   <div class="recipe-page" data-sauce={sauce.slug}>
     <section class="rhero">
       <div class="rhero__text">
@@ -139,7 +166,7 @@ const description = recipe.intro ?? `${recipe.title}, made with Flaming Thai ${r
   .back { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); text-transform: uppercase; font-size: 20px; letter-spacing: .02em; text-decoration: none; }
   .back:hover { text-decoration: underline; text-underline-offset: 4px; }
   .rhero h1 { margin-top: 26px; font-size: clamp(48px, 5.4vw, 92px); }
-  .intro { margin-top: 22px; font-stretch: 80%; font-size: clamp(18px, 1.4vw, 21px); line-height: 1.42; max-width: 32em; }
+  .intro { margin-top: 22px; font-family: var(--font-narrow); font-stretch: 80%; font-size: clamp(18px, 1.4vw, 21px); line-height: 1.42; max-width: 32em; }
 
   .uses {
     border: 2.5px solid var(--c); border-radius: 24px;
@@ -155,7 +182,7 @@ const description = recipe.intro ?? `${recipe.title}, made with Flaming Thai ${r
   }
   .uses__circle :global(img) { --h: 86%; top: 12%; }
   .uses h3 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(26px, 2.4vw, 36px); line-height: .95; }
-  .uses p { margin-top: 8px; font-stretch: 80%; font-size: 19px; }
+  .uses p { margin-top: 8px; font-family: var(--font-narrow); font-stretch: 80%; font-size: 19px; }
   .pill {
     display: inline-block; margin-top: 16px;
     padding: 14px 26px 12px; border-radius: 999px;
@@ -167,7 +194,7 @@ const description = recipe.intro ?? `${recipe.title}, made with Flaming Thai ${r
 
   .rhero__media { background: var(--c); padding: clamp(20px, 2.4vw, 34px); color: var(--paper); }
   .frame { aspect-ratio: 1; border: 6px solid var(--paper); border-radius: 18px; overflow: hidden; background: var(--tint); }
-  .frame > :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .frame :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .frame .placeholder {
     height: 100%; padding: clamp(20px, 3vw, 40px);
     display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
@@ -207,7 +234,7 @@ const description = recipe.intro ?? `${recipe.title}, made with Flaming Thai ${r
   .method ul { margin-top: 14px; }
   .method li {
     position: relative; padding-left: 26px; margin-top: 12px;
-    font-stretch: 80%; font-size: clamp(18px, 1.4vw, 21px); line-height: 1.45;
+    font-family: var(--font-narrow); font-stretch: 80%; font-size: clamp(18px, 1.4vw, 21px); line-height: 1.45;
   }
   .method li::before { content: ""; position: absolute; left: 4px; top: .62em; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 

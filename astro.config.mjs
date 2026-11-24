@@ -10,7 +10,8 @@ export default defineConfig({
   site: SITE,
   trailingSlash: "always",
   output: "static",
-  build: { format: "directory", inlineStylesheets: "auto" },
+  // Inline all CSS: the pages are small, and a separate stylesheet blocks the first paint.
+  build: { format: "directory", inlineStylesheets: "always" },
   integrations: [sitemap()],
   image: { responsiveStyles: true },
   // Emit every asset as a file: the CSP has no `data:` for fonts, and files cache across pages.
@@ -33,7 +34,8 @@ export default defineConfig({
         "frame-src https://www.tiktok.com https://challenges.cloudflare.com",
         "object-src 'none'",
       ],
-      scriptDirective: { resources: ["'self'", "https://challenges.cloudflare.com"] },
+      // 'inline-speculation-rules' lets the prerender rules in Base.astro run without loosening script-src.
+      scriptDirective: { resources: ["'self'", "'inline-speculation-rules'", "https://challenges.cloudflare.com"] },
     },
   },
 });

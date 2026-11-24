@@ -2,7 +2,8 @@
 // Product page. Layout and styles follow the previous site's product.html, which is the design for
 // this page (the Paper file has no product page).
 import type { GetStaticPaths } from "astro";
-import { Image } from "astro:assets";
+import { Image, Picture, getImage } from "astro:assets";
+import { absolute, breadcrumbs } from "../../lib/structured-data";
 import Base from "../../layouts/Base.astro";
 import { SAUCES, STORAGE, sauceHref, type Sauce } from "../../data/sauces";
 import { RECIPES, recipeHref } from "../../data/recipes";
@@ -28,15 +29,44 @@ const facts: Array<[string, string]> = [
   ["Storage", STORAGE],
 ];
 const description = `${sauce.title} from Flaming Thai, made in Cape Town. ${sauce.tryOn ? `${sauce.tryOn}.` : ""} ${sizes}.`.replace(/\s+/g, " ").trim();
+if (!Astro.site) throw new Error("astro.config `site` must be set");
+const site = Astro.site;
+const packshot = sauce.photos.find((photo) => photo.kind === "packshot");
+if (!packshot) throw new Error(`${sauce.slug} has no packshot`);
+const productImage = await getImage({ src: packshot.image, width: 1200, format: "jpg" });
+// No price or offers: the site doesn't sell. Google needs offers for product rich results, so this
+// describes the product for search and AI answers without promising a shopping snippet.
+const structuredData = [
+  {
+    "@type": "Product",
+    "@id": absolute(`${sauceHref(sauce)}#product`, site),
+    name: sauce.title,
+    description: sauce.description,
+    image: absolute(productImage.src, site),
+    url: absolute(sauceHref(sauce), site),
+    brand: { "@type": "Brand", name: "Flaming Thai" },
+    manufacturer: { "@id": absolute("/#organization", site) },
+    category: "Hot sauces & condiments",
+  },
+  breadcrumbs(site, [
+    { name: "Sauces", path: "/#range" },
+    { name: sauce.name, path: sauceHref(sauce) },
+  ]),
+];
 const flame = "M6.6 0C7.3 3.4 13 5.8 13 10.7 13 14.3 10.1 17 6.5 17S0 14.3 0 10.9c0-2.6 1.6-4.4 3-5.2-.2 1.6.4 3 1.6 3.6C4.3 5.6 5.4 2.4 6.6 0Z";
 ---
-<Base title={sauce.title} description={description}>
+<Base title={sauce.title} description={description} structuredData={structuredData}>
   <div class="product" data-sauce={sauce.slug}>
     <section class="pdp">
       <div class="pdp__media">
         {sauce.photos.map((photo, index) => (
           <div class:list={["shot", { "shot--pack": photo.kind === "packshot" }]}>
-            <Image src={photo.image} alt={photo.alt} widths={[480, 720, 1000]} sizes="(max-width: 900px) 88vw, 50vw" loading={index === 0 ? "eager" : "lazy"} fetchpriority={index === 0 ? "high" : "auto"} />
+            {index === 0 ? (
+              // The first photo is the page's largest paint: WebP decodes faster than AVIF on slow phones.
+              <Image src={photo.image} alt={photo.alt} widths={[480, 720, 1000]} sizes="(max-width: 900px) 88vw, 50vw" loading="eager" fetchpriority="high" />
+            ) : (
+              <Picture formats={["avif", "webp"]} src={photo.image} alt={photo.alt} widths={[480, 720, 1000]} sizes="(max-width: 900px) 88vw, 50vw" loading="lazy" />
+            )}
           </div>
         ))}
       </div>
@@ -62,7 +92,7 @@ const flame = "M6.6 0C7.3 3.4 13 5.8 13 10.7 13 14.3 10.1 17 6.5 17S0 14.3 0 10.
           {SAUCES.map((other) => (
             <li>
               <a class="swatch" href={sauceHref(other)} data-sauce={other.slug} aria-current={other === sauce ? "page" : undefined} title={other.name} aria-label={other.name}>
-                <Image class="cutout" src={other.bottle} alt="" height={64} densities={[1, 2]} loading="lazy" />
+                <Image class="cutout" src={other.bottle} alt="" height={64} densities={[1, 2]} loading="eager" />
               </a>
             </li>
           ))}
@@ -177,10 +207,10 @@ const flame = "M6.6 0C7.3 3.4 13 5.8 13 10.7 13 14.3 10.1 17 6.5 17S0 14.3 0 10.
     background: var(--tint);
   }
   .shot:last-child { border-bottom: 0; }
-  .shot > :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .shot :global(img) { width: 100%; height: 100%; object-fit: cover; }
   .shot--pack { background: radial-gradient(circle at 50% 45%, #fffaf0 0%, var(--tint) 70%); }
   /* Packshots are shot on white; multiply drops the white onto the tint. */
-  .shot--pack > :global(img) { object-fit: contain; padding: 5%; mix-blend-mode: multiply; }
+  .shot--pack :global(img) { object-fit: contain; padding: 5%; mix-blend-mode: multiply; }
 
   .pdp__info {
     position: sticky; top: 0;
@@ -199,7 +229,7 @@ const flame = "M6.6 0C7.3 3.4 13 5.8 13 10.7 13 14.3 10.1 17 6.5 17S0 14.3 0 10.
   }
   .pdp__desc {
     margin-top: 18px;
-    font-stretch: 78%;
+    font-family: var(--font-narrow); font-stretch: 78%;
     font-size: clamp(17px, 1.35vw, 20px);
     line-height: 1.42;
     max-width: 34em;
@@ -223,7 +253,7 @@ const flame = "M6.6 0C7.3 3.4 13 5.8 13 10.7 13 14.3 10.1 17 6.5 17S0 14.3 0 10.
     display: flex; align-items: center; gap: 14px;
     margin-top: 24px; padding: 14px 18px;
     border: 3px solid var(--c);
-    font-stretch: 80%; font-size: 19px;
+    font-family: var(--font-narrow); font-stretch: 80%; font-size: 19px;
   }
   .option i { width: 20px; height: 20px; border-radius: 50%; background: var(--c); flex: none; }
   .option span:last-child { margin-left: auto; }
@@ -275,7 +305,7 @@ const flame = "M6.6 0C7.3 3.4 13 5.8 13 10.7 13 14.3 10.1 17 6.5 17S0 14.3 0 10.
   .uses ul { margin-top: 14px; }
   .uses li { font-family: var(--font-display); text-transform: uppercase; font-size: clamp(56px, 9.6vw, 176px); line-height: .9; }
   .uses li:nth-child(even) { padding-left: 8vw; }
-  .uses p { margin-top: 26px; font-stretch: 80%; font-size: 20px; }
+  .uses p { margin-top: 26px; font-family: var(--font-narrow); font-stretch: 80%; font-size: 20px; }
 
   /* ---------- Sauce file ---------- */
   .file {
