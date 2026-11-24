@@ -4,7 +4,7 @@ The marketing site for Flaming Thai hot sauces: homepage, recipes, our story, an
 
 - **Astro** builds a fully static site into `dist/`.
 - **Cloudflare Workers** serves it. Pages and images come straight from the asset store; only `/api/*` runs code (`worker/index.ts`).
-- **Forms** (wholesale enquiry and newsletter) post to the Worker, which checks Cloudflare Turnstile, rate-limits per IP, validates every field and emails the result through Resend. The visitor's address is set as Reply-To.
+- **Forms** (wholesale enquiry and newsletter) post to the Worker, which checks Cloudflare Turnstile, rate-limits per IP, validates every field and emails the result through Cloudflare Email Service. The visitor's address is set as Reply-To.
 
 Outstanding content and launch steps are in [TODO.md](TODO.md).
 
@@ -20,7 +20,7 @@ pnpm preview                      # build, then run the real Worker locally with
 pnpm check                        # type-check the site and the Worker
 ```
 
-`pnpm preview` is the one to use for forms. With the Turnstile test keys the spam check always passes, and only on localhost: the Worker refuses test-key results anywhere else. After a rebuild, restart `wrangler dev`, because it doesn't pick up a new `dist/` on its own.
+`pnpm preview` is the one to use for forms. Locally, wrangler doesn't send the email; it writes it to a file and prints the path. With the Turnstile test keys the spam check always passes, and only on localhost: the Worker refuses test-key results anywhere else. After a rebuild, restart `wrangler dev`, because it doesn't pick up a new `dist/` on its own.
 
 ## Secrets
 
@@ -29,8 +29,8 @@ All configuration lives in sops-encrypted dotenv files. The `.enc` copies are co
 | File | Used by |
 | --- | --- |
 | `.env` | Astro locally (Turnstile test site key) |
-| `.dev.vars` | the Worker under `pnpm preview` (Turnstile test secret, Resend key) |
-| `.env.prod` | CI deploys: Cloudflare account and token, real Turnstile keys, Resend key, `PUBLIC_INDEXABLE` |
+| `.dev.vars` | the Worker under `pnpm preview` (Turnstile test secret) |
+| `.env.prod` | CI deploys: Cloudflare account and token, real Turnstile keys, `PUBLIC_INDEXABLE` |
 
 To change a value, run `make sops-decrypt`, edit the plaintext file, then run `make sops-encrypt` and commit the `.enc` file. `.sops.yaml` encrypts to two age keys: the website's own key (`~/.config/flaming-thai/age-key.txt`, which CI also holds) and Roger's Nispero key. Either one can decrypt. Point `SOPS_AGE_KEY_FILE` at whichever you have.
 
@@ -60,6 +60,6 @@ One-time setup:
 
 In GitHub, create a `production` environment restricted to the `main` branch. Give it one secret, `SOPS_AGE_KEY`: the full contents of `~/.config/flaming-thai/age-key.txt`. Put it on the environment, not the repository, so pull-request builds can't read it.
 
-On each deploy, CI decrypts `.env.prod.enc`, refuses empty values or a Turnstile test key, builds, uploads `TURNSTILE_SECRET_KEY` and `RESEND_API_KEY` as Worker secrets, and deploys. Pull requests build with Turnstile's public test key and never see a secret.
+On each deploy, CI decrypts `.env.prod.enc`, refuses empty values or a Turnstile test key, builds, uploads `TURNSTILE_SECRET_KEY` as a Worker secret, and deploys. Pull requests build with Turnstile's public test key and never see a secret.
 
 Until launch the site sends `noindex` and a blocking `robots.txt`. At launch, set `PUBLIC_INDEXABLE=true` in `.env.prod`, re-encrypt and push.

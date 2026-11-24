@@ -70,7 +70,7 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          grep -E '^(TURNSTILE_SECRET_KEY|RESEND_API_KEY)=' "$RUNNER_TEMP/env.prod" > "$RUNNER_TEMP/worker-secrets.env"
+          grep -E '^TURNSTILE_SECRET_KEY=' "$RUNNER_TEMP/env.prod" > "$RUNNER_TEMP/worker-secrets.env"
           pnpm wrangler secret bulk "$RUNNER_TEMP/worker-secrets.env"
 
       - name: Deploy to Cloudflare Workers

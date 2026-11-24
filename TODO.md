@@ -9,7 +9,8 @@ What we still need, split by who has to act. Tick items off as they land.
 - [ ] **Who gets wholesale enquiries?** The form currently sends to `dom@malincofoods.co.za` (the address on the design). Confirm, or give the address(es). More than one is fine.
 - [ ] **Who gets newsletter sign-ups, and do you use a mailing tool?** Right now each sign-up is emailed to `info@malincofoods.co.za` as a placeholder. If you use Mailchimp, Klaviyo or similar, tell us which and we'll add people to the list directly instead.
 - [ ] **`info@flamingthai.co.za` can't receive mail today.** The domain has no mail (MX) records, so anything sent to the "General enquiries" address on the contact page bounces. Tell us where that address should be delivered (e.g. forward to an existing Malinco mailbox), or which address to show instead.
-- [ ] **OK to send from `website@flamingthai.co.za`?** The form emails need a sender on your domain. We'll add the DNS records for it (SPF/DKIM via Resend), which doesn't affect any other email.
+- [ ] **OK to send from `website@flamingthai.co.za`?** The form emails need a sender on your domain. Once the domain is on Cloudflare we'll add its sending records (SPF/DKIM via Cloudflare Email Service), which don't affect any other email.
+- [ ] **Each recipient clicks one verification link.** Form mail is free because it only goes to addresses verified in our Cloudflare account. When the recipients are final, Cloudflare emails each of them a "verify this address" link to click once.
 
 ### Domain
 
@@ -50,9 +51,8 @@ What we still need, split by who has to act. Tick items off as they land.
 
 - [x] Cloudflare account: roger@nispero.co's account, workers.dev subdomain `nispero-co`, Turnstile widget for the preview host and both production hostnames (keys in `.env.prod.enc`).
 - [ ] Cloudflare API token for CI (*Workers Scripts: Edit* on this account only) into `CLOUDFLARE_API_TOKEN` in `.env.prod`.
-- [ ] Resend key restricted to sending from flamingthai.co.za into `RESEND_API_KEY` in `.env.prod`.
 - [ ] GitHub: a `production` environment limited to `main` with the secret `SOPS_AGE_KEY`.
-- [ ] Verify `flamingthai.co.za` in Resend and add its DNS records.
+- [ ] Onboard `flamingthai.co.za` to Cloudflare Email Service (needs the DNS move), then add the recipients as verified destination addresses and send a test enquiry. Recipients live in two places in `wrangler.jsonc` (`vars` and `send_email.allowed_destination_addresses`); keep them in step.
 - [ ] Launch day: add `routes: [{ "pattern": "flamingthai.co.za", "custom_domain": true }]` to `wrangler.jsonc` plus a www → apex redirect rule, set `workers_dev: false` (otherwise the workers.dev copy stays public), set `PUBLIC_INDEXABLE=true`, and submit the sitemap in Google Search Console.
 - [ ] Write the privacy page (POPIA) and link it under both forms, once Flaming Thai has answered the privacy questions above.
 - [ ] Send a real test enquiry and newsletter sign-up end to end after each of the steps above.

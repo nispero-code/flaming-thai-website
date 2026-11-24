@@ -14,7 +14,7 @@ interface Env {
   WHOLESALE_TO: string;
   NEWSLETTER_TO: string;
   MAIL_FROM: string;
-  RESEND_API_KEY: string;
+  EMAIL: SendEmail;
   TURNSTILE_SECRET_KEY: string;
 }
 
@@ -80,7 +80,7 @@ function formKindFor(pathname: string): FormKind | null {
 }
 
 function assertConfigured(env: Env): void {
-  const missing = (["WHOLESALE_TO", "NEWSLETTER_TO", "MAIL_FROM", "RESEND_API_KEY", "TURNSTILE_SECRET_KEY"] as const)
+  const missing = (["WHOLESALE_TO", "NEWSLETTER_TO", "MAIL_FROM", "TURNSTILE_SECRET_KEY"] as const)
     .filter((key) => !env[key]);
   if (missing.length > 0) throw new Error(`Worker is missing configuration: ${missing.join(", ")}`);
 }
@@ -213,22 +213,21 @@ function wholesaleText(enquiry: WholesaleEnquiry): string {
   ].join("\n");
 }
 
+// Sent through Cloudflare Email Service. The binding may only send to the verified addresses listed
+// in wrangler.jsonc, which keeps it free and means the forms can never mail anyone else.
 async function sendMail(env: Env, mail: { to: string; replyTo: string; subject: string; text: string }): Promise<void> {
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
+  try {
+    await env.EMAIL.send({
       from: env.MAIL_FROM,
       to: splitAddresses(mail.to),
-      reply_to: mail.replyTo,
+      replyTo: mail.replyTo,
       subject: mail.subject,
       text: mail.text,
-    }),
-  });
-  if (!response.ok) {
-    // Resend's error body can echo the submitter's address; log only its error name.
-    const body = await response.json<{ name?: string }>().catch(() => null);
-    throw new Error(`Resend returned ${response.status} (${body?.name ?? "no error name"})`);
+    });
+  } catch (error) {
+    // Log the error code only; the message can echo the submitter's address.
+    const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "no code";
+    throw new Error(`Email Service refused the message (${code})`);
   }
 }
 
