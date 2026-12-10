@@ -99,7 +99,8 @@ const { video, sizes } = Astro.props;
     overflow-wrap: anywhere;
   }
 
-  :global(.tiktok-card--playing) iframe {
+  /* The iframe is created by the script above, so it has no scoped-style attribute: match it globally. */
+  :global(.tiktok-card--playing iframe) {
     position: absolute;
     inset: 0;
     z-index: 2;
