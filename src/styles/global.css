@@ -493,6 +493,13 @@ select.field__control:invalid {
   box-shadow: inset 0 0 0 1px var(--red);
 }
 
+/* Page-to-page crossfade. Browsers without cross-document view transitions just navigate. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

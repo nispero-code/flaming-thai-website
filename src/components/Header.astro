@@ -49,6 +49,8 @@ const { current } = Astro.props;
   .site-header {
     position: relative;
     z-index: 20;
+    /* Every page shares this header, so it stays put while the page below crossfades. */
+    view-transition-name: site-header;
     background: var(--red);
     color: var(--cream);
   }
