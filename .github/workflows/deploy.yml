@@ -73,6 +73,10 @@ jobs:
           grep -E '^TURNSTILE_SECRET_KEY=' "$RUNNER_TEMP/env.prod" > "$RUNNER_TEMP/worker-secrets.env"
           pnpm wrangler secret bulk "$RUNNER_TEMP/worker-secrets.env"
 
+      - name: Apply database migrations
+        if: env.DEPLOY == 'true'
+        run: pnpm wrangler d1 migrations apply DB --remote
+
       - name: Deploy to Cloudflare Workers
         if: env.DEPLOY == 'true'
         run: pnpm wrangler deploy --message "${GITHUB_SHA::7}"

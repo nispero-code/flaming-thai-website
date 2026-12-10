@@ -2,20 +2,16 @@
 
 What we still need, split by who has to act. Tick items off as they land.
 
-## From Flaming Thai / Malinco Foods
+## Questions for Flaming Thai / Malinco Foods
 
-### Forms and email (blocking: the forms can't go live without these)
+Decided 2026-12-10: we launch without waiting for these, then send them all in one email once the site is up. Everything below is that email's content. Until they answer, every wholesale enquiry goes to Dom and newsletter sign-ups are stored in our database (see "Newsletter sign-ups" in the README).
 
-- [ ] **Who gets wholesale enquiries?** The form currently sends to `dom@malincofoods.co.za` (the address on the design). Confirm, or give the address(es). More than one is fine.
-- [ ] **Who gets newsletter sign-ups, and do you use a mailing tool?** Right now each sign-up is emailed to `info@malincofoods.co.za` as a placeholder. If you use Mailchimp, Klaviyo or similar, tell us which and we'll add people to the list directly instead.
+### Forms and email
+
+- [ ] **Wholesale enquiries go to `dom@malincofoods.co.za`.** Is that right, or should others get them too? The form promises a reply "within two working days"; OK?
+- [ ] **Newsletter: do you use a mailing tool** (Mailchimp, Klaviyo or similar)? Sign-ups are kept in a list on our side for now. Nobody on it has confirmed their address yet, so it can't be mailed as it is: a mailing tool's confirmation email (double opt-in) fixes that, and we'll move the list over.
 - [ ] **`info@flamingthai.co.za` can't receive mail today.** The domain has no mail (MX) records, so anything sent to the "General enquiries" address on the contact page bounces. Tell us where that address should be delivered (e.g. forward to an existing Malinco mailbox), or which address to show instead.
-- [ ] **OK to send from `website@flamingthai.co.za`?** The form emails need a sender on your domain. Once the domain is on Cloudflare we'll add its sending records (SPF/DKIM via Cloudflare Email Service), which don't affect any other email.
-- [ ] **Each recipient clicks one verification link.** Form mail is free because it only goes to addresses verified in our Cloudflare account. When the recipients are final, Cloudflare emails each of them a "verify this address" link to click once.
-
-### Domain
-
-- [ ] **OK to move `flamingthai.co.za` DNS to Cloudflare?** The current site is GoDaddy Website Builder and the DNS sits at GoDaddy. Hosting on Cloudflare needs the domain's nameservers pointed at Cloudflare. There's nothing else on the domain today (no email records), so the move is low-risk. Once it's done, the GoDaddy site stops being served.
-- [ ] **Cancel the GoDaddy Website Builder plan** after launch (their side, so they stop paying for it).
+- [ ] **Cancel the GoDaddy Website Builder plan** now that the new site is live, so you stop paying for it.
 
 ### Content
 
@@ -41,7 +37,7 @@ What we still need, split by who has to act. Tick items off as they land.
 ### Privacy (POPIA)
 
 - [ ] **Who is the responsible party** for personal information collected by the forms (Malinco Foods (Pty) Ltd?), and a contact for privacy requests. We'll add a short privacy notice and the consent line under the newsletter form.
-- [ ] **Newsletter consent:** anyone can type someone else's address into the sign-up. Before an address goes on the mailing list, it needs a confirmation email (double opt-in), which a mailing tool does for you. Until then, nobody should be added to a list straight from these emails.
+- [ ] **Newsletter consent:** anyone can type someone else's address into the sign-up. Before an address on the stored list gets a newsletter, it needs a confirmation email (double opt-in), which a mailing tool does for you.
 
 ## From the designer
 
@@ -50,9 +46,11 @@ What we still need, split by who has to act. Tick items off as they land.
 ## On our side
 
 - [x] Cloudflare account: roger@nispero.co's account, workers.dev subdomain `nispero-co`, Turnstile widget for the preview host and both production hostnames (keys in `.env.prod.enc`).
-- [x] Cloudflare API token for CI (*Workers Scripts: Edit* on this account only) into `CLOUDFLARE_API_TOKEN` in `.env.prod`.
+- [x] Cloudflare API token for CI (*Workers Scripts: Edit* and *D1: Edit* on this account only) into `CLOUDFLARE_API_TOKEN` in `.env.prod`.
 - [ ] GitHub: a `production` environment limited to `main` with the secret `SOPS_AGE_KEY`.
-- [ ] Onboard `flamingthai.co.za` to Cloudflare Email Service (needs the DNS move), then add the recipients as verified destination addresses and send a test enquiry. Recipients live in two places in `wrangler.jsonc` (`vars` and `send_email.allowed_destination_addresses`); keep them in step.
+- [x] Newsletter sign-ups stored in D1 (`flaming-thai-website`), not emailed.
+- [ ] Move `flamingthai.co.za` DNS to Cloudflare (nameservers at GoDaddy; Roger has access). Last step before launch. There are no email records on the domain, so nothing else breaks; the GoDaddy site stops being served.
+- [ ] Onboard `flamingthai.co.za` to Cloudflare Email Service (needs the DNS move; sends as `website@flamingthai.co.za`), have Dom click Cloudflare's one-time "verify this address" link, and send a test enquiry. Recipients live in two places in `wrangler.jsonc` (`vars` and `send_email.allowed_destination_addresses`); keep them in step.
 - [ ] Launch day: add `routes: [{ "pattern": "flamingthai.co.za", "custom_domain": true }]` to `wrangler.jsonc` plus a www → apex redirect rule, set `workers_dev: false` (otherwise the workers.dev copy stays public), set `PUBLIC_INDEXABLE=true`, and submit the sitemap in Google Search Console.
 - [ ] Write the privacy page (POPIA) and link it under both forms, once Flaming Thai has answered the privacy questions above.
 - [ ] Send a real test enquiry and newsletter sign-up end to end after each of the steps above.

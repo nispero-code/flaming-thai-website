@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "pnpm build && wrangler dev",
+    "preview": "pnpm build && wrangler d1 migrations apply DB --local && wrangler dev",
     "check": "astro check && tsc -p worker --noEmit",
     "deploy": "pnpm build && wrangler deploy"
   },

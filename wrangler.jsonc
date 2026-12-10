@@ -17,9 +17,8 @@
     { "name": "FORM_LIMITER", "namespace_id": "4101", "simple": { "limit": 5, "period": 60 } }
   ],
   "vars": {
-    // Who receives the forms, and who the mails come from. See TODO.md: the client still has to confirm these.
+    // Who receives wholesale enquiries, and who the mails come from.
     "WHOLESALE_TO": "dom@malincofoods.co.za",
-    "NEWSLETTER_TO": "info@malincofoods.co.za",
     // flamingthai.co.za must be onboarded to Cloudflare Email Service before mail can go out (TODO.md).
     "MAIL_FROM": "Flaming Thai website <website@flamingthai.co.za>"
   },
@@ -28,8 +27,17 @@
   "send_email": [
     {
       "name": "EMAIL",
-      "allowed_destination_addresses": ["dom@malincofoods.co.za", "info@malincofoods.co.za"],
+      "allowed_destination_addresses": ["dom@malincofoods.co.za"],
       "allowed_sender_addresses": ["website@flamingthai.co.za"]
+    }
+  ],
+  // Newsletter sign-ups. Schema in migrations/, applied by CI before each deploy.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "flaming-thai-website",
+      "database_id": "a82e53ae-ac2e-4062-a6bd-adc0722035b5",
+      "migrations_dir": "migrations"
     }
   ],
   // Secret (uploaded by CI from .env.prod.enc): TURNSTILE_SECRET_KEY

@@ -4,7 +4,7 @@ The marketing site for Flaming Thai hot sauces: homepage, recipes, our story, an
 
 - **Astro** builds a fully static site into `dist/`.
 - **Cloudflare Workers** serves it. Pages and images come straight from the asset store; only `/api/*` runs code (`worker/index.ts`).
-- **Forms** (wholesale enquiry and newsletter) post to the Worker, which checks Cloudflare Turnstile, rate-limits per IP, validates every field and emails the result through Cloudflare Email Service. The visitor's address is set as Reply-To.
+- **Forms** post to the Worker, which checks Cloudflare Turnstile, rate-limits per IP and validates every field. A wholesale enquiry is emailed through Cloudflare Email Service with the visitor's address as Reply-To; a newsletter sign-up is stored in Cloudflare D1 (SQLite).
 
 Outstanding content and launch steps are in [TODO.md](TODO.md).
 
@@ -43,7 +43,7 @@ To change a value, run `make sops-decrypt`, edit the plaintext file, then run `m
 | Wholesale form choices (shared by the page and the Worker) | `src/data/wholesale.ts` |
 | Form sending, Turnstile loading | `src/scripts/forms.ts` |
 | Form endpoints | `worker/index.ts` |
-| Who receives form mail | `vars` in `wrangler.jsonc` |
+| Who receives wholesale enquiries | `vars` in `wrangler.jsonc` |
 | Secrets and deploy config | `.env.prod.enc` (see Secrets) |
 | Security headers | `public/_headers` (plus the hashed CSP Astro writes into each page) |
 | Card and tile colours | `src/data/tones.ts` and `.tone-*` in `src/styles/global.css` |
@@ -51,6 +51,16 @@ To change a value, run `make sops-decrypt`, edit the plaintext file, then run `m
 Colours are classes rather than `style=""` attributes because the Content Security Policy doesn't allow inline styles.
 
 A photo still to come is a `<PhotoNeeded>` block; replace it with an `<Image>` once the photo arrives. A recipe photo goes in `src/assets/recipes/` and its import in `src/data/recipes.ts`.
+
+## Newsletter sign-ups
+
+They live in the D1 database `flaming-thai-website`, table `newsletter_signups` (schema in `migrations/`). Nobody on it has confirmed their address, so don't mail the list as it is (TODO.md, Privacy). To read it:
+
+```sh
+pnpm wrangler d1 execute DB --remote --command "SELECT email, signed_up_at FROM newsletter_signups ORDER BY signed_up_at"
+```
+
+or open the database in the Cloudflare dashboard (Storage & databases → D1). A schema change is a new numbered file in `migrations/`; CI applies it before each deploy, and `pnpm preview` applies it to the local copy.
 
 ## Deploy
 

@@ -12,9 +12,9 @@ interface Env {
   ASSETS: Fetcher;
   FORM_LIMITER: RateLimit;
   WHOLESALE_TO: string;
-  NEWSLETTER_TO: string;
   MAIL_FROM: string;
   EMAIL: SendEmail;
+  DB: D1Database;
   TURNSTILE_SECRET_KEY: string;
 }
 
@@ -80,7 +80,7 @@ function formKindFor(pathname: string): FormKind | null {
 }
 
 function assertConfigured(env: Env): void {
-  const missing = (["WHOLESALE_TO", "NEWSLETTER_TO", "MAIL_FROM", "TURNSTILE_SECRET_KEY"] as const)
+  const missing = (["WHOLESALE_TO", "MAIL_FROM", "TURNSTILE_SECRET_KEY"] as const)
     .filter((key) => !env[key]);
   if (missing.length > 0) throw new Error(`Worker is missing configuration: ${missing.join(", ")}`);
 }
@@ -108,14 +108,10 @@ async function handleForm(kind: FormKind, request: Request, env: Env): Promise<v
     });
   } else {
     const email = parseEmail(required(form, "email", "Email", FIELD_LIMITS.email));
-    await sendMail(env, {
-      to: env.NEWSLETTER_TO,
-      replyTo: email,
-      subject: "Newsletter sign-up",
-      text: `${email} signed up for the Flaming Thai newsletter on the website.\n`,
-    });
+    // Signing up twice is not an error: the visitor sees the same thanks and the first date is kept.
+    await env.DB.prepare("INSERT INTO newsletter_signups (email) VALUES (?) ON CONFLICT DO NOTHING").bind(email).run();
   }
-  console.log(JSON.stringify({ event: "form_sent", kind }));
+  console.log(JSON.stringify({ event: "form_received", kind }));
 }
 
 function assertSameOrigin(request: Request): void {
