@@ -50,7 +50,7 @@ What we still need, split by who has to act. Tick items off as they land.
 ## On our side
 
 - [x] Cloudflare account: roger@nispero.co's account, workers.dev subdomain `nispero-co`, Turnstile widget for the preview host and both production hostnames (keys in `.env.prod.enc`).
-- [ ] Cloudflare API token for CI (*Workers Scripts: Edit* on this account only) into `CLOUDFLARE_API_TOKEN` in `.env.prod`.
+- [x] Cloudflare API token for CI (*Workers Scripts: Edit* on this account only) into `CLOUDFLARE_API_TOKEN` in `.env.prod`.
 - [ ] GitHub: a `production` environment limited to `main` with the secret `SOPS_AGE_KEY`.
 - [ ] Onboard `flamingthai.co.za` to Cloudflare Email Service (needs the DNS move), then add the recipients as verified destination addresses and send a test enquiry. Recipients live in two places in `wrangler.jsonc` (`vars` and `send_email.allowed_destination_addresses`); keep them in step.
 - [ ] Launch day: add `routes: [{ "pattern": "flamingthai.co.za", "custom_domain": true }]` to `wrangler.jsonc` plus a www → apex redirect rule, set `workers_dev: false` (otherwise the workers.dev copy stays public), set `PUBLIC_INDEXABLE=true`, and submit the sitemap in Google Search Console.
