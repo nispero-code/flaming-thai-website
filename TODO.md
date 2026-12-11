@@ -49,8 +49,8 @@ Decided 2026-12-10: we launch without waiting for these, then send them all in o
 - [x] Cloudflare API token for CI (*Workers Scripts: Edit* and *D1: Edit* on this account only) into `CLOUDFLARE_API_TOKEN` in `.env.prod`.
 - [x] GitHub: a `production` environment limited to `main` with the secret `SOPS_AGE_KEY`.
 - [x] Newsletter sign-ups stored in D1 (`flaming-thai-website`), not emailed.
-- [x] Form mail sends from `website@forms.nispero.co` (Cloudflare Email Service on our `nispero.co`, ready 2026-12-11). `flamingthai.co.za` stays at GoDaddy, and Email Service only sends from domains on Cloudflare. To send as Flaming Thai later, use a provider that only needs records at GoDaddy (e.g. Resend).
-- [ ] Have Dom click Cloudflare's one-time "verify this address" link for `dom@malincofoods.co.za`, then send a test enquiry. Recipients live in two places in `wrangler.jsonc` (`vars` and `send_email.allowed_destination_addresses`); keep them in step.
+- [x] Form mail sends from `website@forms.nispero.co` (Cloudflare Email Service on our `nispero.co`, ready 2026-12-11). `flamingthai.co.za` stays at GoDaddy, and Email Service only sends from domains on Cloudflare. Decided 2026-12-11 to keep it that way; sending as Flaming Thai would need a second mail provider (e.g. Resend) with records at GoDaddy.
+- [ ] Dom added in Cloudflare 2026-12-11 (verification email sent). Have Dom click Cloudflare's one-time "verify this address" link for `dom@malincofoods.co.za`, then send a test enquiry. Recipients live in two places in `wrangler.jsonc` (`vars` and `send_email.allowed_destination_addresses`); keep them in step.
 - [ ] Hosting: the domain stays at GoDaddy (their DNS stays theirs). `www.flamingthai.co.za` is the site's address:
   - Serve it as a Cloudflare for SaaS custom hostname on our `nispero.co` zone, routed to this Worker.
   - At GoDaddy: a CNAME for `www` plus the TXT validation records Cloudflare gives, and forward the bare `flamingthai.co.za` to `https://www.flamingthai.co.za` (check that the forward works over HTTPS too).
