@@ -9,16 +9,9 @@ import { TIKTOK_VIDEOS } from "../../data/tiktok";
 const creatorVideos = TIKTOK_VIDEOS.filter((video) => video.recipe !== null);
 ---
 <Base title="Recipes" current="/recipes/" description="Recipes from the Flaming Thai kitchen, plus what South Africa's home cooks on TikTok are making with Flaming Thai.">
-  <section class="page-hero">
-    <div class="page-hero__inner wrap">
-      <h1 class="display display--page">Recipes</h1>
-      <p class="lede recipes-hero__lede">Our kitchen’s favourites, plus what TikTok’s home cooks are making with Flaming Thai.</p>
-    </div>
-  </section>
-
   <section class="kitchen" aria-labelledby="kitchen-heading">
     <div class="wrap">
-      <h2 class="display display--sub tiger-heading" id="kitchen-heading"><Tiger />Flaming Thai recipes</h2>
+      <h1 class="display display--sub tiger-heading" id="kitchen-heading"><Tiger />Flaming Thai recipes</h1>
 
       <div class="filters" role="group" aria-label="Show recipes for">
         <button class="filter" type="button" aria-pressed="true" data-filter="all">All</button>
@@ -28,7 +21,7 @@ const creatorVideos = TIKTOK_VIDEOS.filter((video) => video.recipe !== null);
       </div>
 
       <ul class="recipe-grid" role="list" data-recipe-grid>
-        {RECIPES.map((recipe, index) => <RecipeCard recipe={recipe} eager={index < 4} />)}
+        {RECIPES.map((recipe, index) => <RecipeCard recipe={recipe} eager={index < 5} />)}
       </ul>
       <p class="filters__empty" data-recipe-empty hidden>No recipes in this one yet. More are on the way.</p>
     </div>
@@ -80,13 +73,8 @@ const creatorVideos = TIKTOK_VIDEOS.filter((video) => video.recipe !== null);
 </script>
 
 <style>
-  .recipes-hero__lede {
-    max-width: 430px;
-    padding-top: 40px;
-  }
-
   .kitchen {
-    padding-block: clamp(64px, 6.7vw, 96px);
+    padding-block: clamp(56px, 6.9vw, 100px) clamp(64px, 6.7vw, 96px);
     background: var(--paper);
   }
 
@@ -125,6 +113,11 @@ const creatorVideos = TIKTOK_VIDEOS.filter((video) => video.recipe !== null);
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 48px 24px;
     margin-top: 48px;
+  }
+
+  .recipe-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-top: 56px;
   }
 
   .creator__title {
@@ -176,11 +169,13 @@ const creatorVideos = TIKTOK_VIDEOS.filter((video) => video.recipe !== null);
   }
 
 
-  @media (max-width: 960px) {
-    .recipes-hero__lede {
-      padding-top: 0;
+  @media (max-width: 1200px) {
+    .recipe-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
+  }
 
+  @media (max-width: 960px) {
     .recipe-grid,
     .creator-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
