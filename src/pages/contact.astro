@@ -5,20 +5,10 @@ import { BUSINESS_TYPES, FIELD_LIMITS, MONTHLY_VOLUMES, SAUCE_NAMES } from "../d
 import { CONTACT } from "../data/site";
 ---
 <Base title="Wholesale & contact" current="/contact/" description="Flaming Thai supplies restaurants, bars and food service companies throughout South Africa. Send a wholesale enquiry or get in touch with Malinco Foods in Cape Town.">
-  <section class="page-hero">
-    <div class="page-hero__inner wrap">
-      <div>
-        <h1 class="display display--xl contact-hero__title">Wholesale<br /> &amp; contact</h1>
-        <p class="lede page-hero__lede">Our wholesale division supplies restaurants, bars and food service companies throughout South Africa. Fill in the form below and we’ll be in touch, or contact {CONTACT.wholesaleName} directly at <a href={`mailto:${CONTACT.wholesaleEmail}`}>{CONTACT.wholesaleEmail}</a>.</p>
-      </div>
-      <div class="contact-hero__tiger" aria-hidden="true"><Tiger /></div>
-    </div>
-  </section>
-
   <section class="contact">
     <div class="contact__inner wrap">
       <div class="enquiry" id="wholesale">
-        <h2 class="display enquiry__heading" id="enquiry-heading">Wholesale enquiry</h2>
+        <h1 class="display enquiry__heading" id="enquiry-heading">Wholesale enquiry</h1>
         <form class="enquiry__form" action="/api/wholesale" method="post" data-form="wholesale" data-success={`Thanks, your enquiry is with ${CONTACT.wholesaleName}. We’ll be in touch within two working days.`} aria-labelledby="enquiry-heading" novalidate>
           <div class="field">
             <label class="field__label" for="f-name">Your name <span aria-hidden="true">*</span></label>
@@ -140,16 +130,6 @@ import { CONTACT } from "../data/site";
 </script>
 
 <style>
-  .contact-hero__title {
-    line-height: 0.907;
-  }
-
-  .contact-hero__tiger {
-    width: clamp(220px, 36vw, 517px);
-    margin-block: -24px -40px;
-    color: var(--yellow);
-  }
-
   .contact {
     padding-block: clamp(64px, 6.9vw, 100px) var(--section-pad);
     background: var(--paper);
@@ -396,10 +376,6 @@ import { CONTACT } from "../data/site";
   @media (max-width: 1100px) {
     .contact__inner {
       grid-template-columns: 1fr;
-    }
-
-    .contact-hero__tiger {
-      display: none;
     }
   }
 

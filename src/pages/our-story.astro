@@ -1,29 +1,45 @@
 ---
+import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
-import Tiger from "../components/Tiger.astro";
 import PhotoNeeded from "../components/PhotoNeeded.astro";
+import chilliesDrying from "../assets/story/chillies-drying.jpg";
+import chilliPlants from "../assets/story/chilli-plants.jpg";
+import farmRows from "../assets/story/farm-rows.jpg";
+import youngPlant from "../assets/story/young-plant.jpg";
+import chilliField from "../assets/story/chilli-field.jpg";
+import backyardFarmsGrower from "../assets/story/backyard-farms-grower.jpg";
 
-const BADGES = ["Vegan", "No added MSG", "SANHA Halaal"];
+const GALLERY = [
+  { image: farmRows, alt: "Rows of chilli plants on the West Coast farm, with mountains behind", grow: 5 },
+  { image: youngPlant, alt: "A young chilli plant in the soil", grow: 2.6 },
+  { image: chilliField, alt: "A field of chilli plants in full leaf", grow: 4 },
+];
 ---
 <Base title="Our story" current="/our-story/" description="Every bottle of Flaming Thai starts with chillies grown in South Africa, and ends up on your plate by way of our kitchen in Cape Town.">
-  <section class="page-hero">
-    <div class="page-hero__inner wrap">
-      <div>
-        <h1 class="display display--page">Our story</h1>
-        <p class="lede page-hero__lede story-hero__lede">Every bottle of Flaming Thai starts with chillies grown in South Africa, and ends up on your plate by way of our kitchen in Cape Town.</p>
-      </div>
-      <div class="story-hero__tile" aria-hidden="true"><Tiger /></div>
+  <section class="story-hero">
+    <div class="wrap">
+      <h1 class="display display--page story-hero__title">Our story</h1>
+      <Image class="story-hero__photo" src={chilliesDrying} alt="A farmer scattering freshly picked red chillies to dry across a field, with mountains behind" widths={[640, 960, 1328, 1920]} sizes="(max-width: 1440px) 92vw, 1328px" loading="eager" fetchpriority="high" />
     </div>
   </section>
 
   <section class="story story--farm" aria-labelledby="farm-heading">
     <div class="story__inner wrap">
-      <PhotoNeeded kind="Image" tone="green">The family on their farm on the West Coast: picking ripe chillies between the rows, with the vineyards behind. Natural daylight, documentary feel, 4:5 portrait. Shot with their permission, and named only if they agree.</PhotoNeeded>
+      <Image class="story__photo story__photo--farm" src={chilliPlants} alt="Chilli plants heavy with red chillies on the family farm" widths={[480, 640, 960]} sizes="(max-width: 960px) 92vw, 640px" />
       <div class="story__copy">
         <p class="eyebrow story__eyebrow">Where our chillies grow</p>
         <h2 class="display story__heading" id="farm-heading">Grown by a family farm on the West Coast</h2>
         <p class="story__text">Our chillies come from a family of smallholder farmers on the West Coast, who grow table grapes alongside them. They supply us with 10 to 12 tonnes of chillies, and as long as the quality stays high, that volume keeps growing.</p>
       </div>
+    </div>
+    <div class="wrap">
+      <ul class="gallery" role="list">
+        {GALLERY.map((photo) => (
+          <li style={`--grow: ${photo.grow}`}>
+            <Image src={photo.image} alt={photo.alt} widths={[320, 480, 640, 960]} sizes="(max-width: 960px) 92vw, 40vw" />
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
@@ -35,39 +51,31 @@ const BADGES = ["Vegan", "No added MSG", "SANHA Halaal"];
         <p class="story__text">We still work with Backyard Farms and their partner farmers in townships and communities around the Western Cape. Their backyard plots are too small to supply the volume our full range needs, so together we use them for product development.</p>
         <PhotoNeeded kind="Logo" tone="green" class="story__logo">Backyard Farms logo with its ™, used exactly as supplied.</PhotoNeeded>
       </div>
-      <PhotoNeeded kind="Image" tone="pink">A Backyard Farms partner in her backyard plot, tending young chilli plants. Natural daylight, close and personal, 4:5 portrait. With her permission.</PhotoNeeded>
-    </div>
-  </section>
-
-  <section class="made" aria-labelledby="made-heading">
-    <div class="wrap">
-      <h2 class="display made__heading" id="made-heading">Made in Cape Town</h2>
-      <p class="made__text">Malinco Foods turns those chillies into the Flaming Thai range at our kitchen in Westlake, Cape Town. Handmade in small batches for a delicious and truly authentic Asian flavour.</p>
-      <ul class="made__badges" role="list">
-        {BADGES.map((badge) => <li>{badge}</li>)}
-      </ul>
+      <Image class="story__photo story__photo--backyard" src={backyardFarmsGrower} alt="A smiling Backyard Farms grower in a blue work jacket, holding a watering can" widths={[480, 560, 840, 1120]} sizes="(max-width: 960px) 92vw, 560px" />
     </div>
   </section>
 </Base>
 
 <style>
-  .story-hero__lede {
-    max-width: 590px;
+  .story-hero {
+    padding-block: clamp(48px, 5.6vw, 80px) clamp(32px, 2.8vw, 40px);
+    background: var(--cream);
   }
 
-  .story-hero__tile {
-    display: grid;
-    place-items: center;
-    width: clamp(220px, 24.3vw, 350px);
-    aspect-ratio: 1;
-    margin-right: clamp(0px, 1vw, 16px);
-    background: var(--blue);
-    color: var(--brick);
-    rotate: 4deg;
+  .story-hero__title {
+    color: var(--red);
+    font-size: clamp(72px, 10.4vw, 150px);
+    line-height: 0.93;
   }
 
-  .story-hero__tile :global(svg) {
-    width: 82%;
+  .story-hero__photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1328 / 760;
+    margin-top: 32px;
+    border-radius: var(--radius-card);
+    object-fit: cover;
+    object-position: 50% 45%;
   }
 
   .story {
@@ -75,6 +83,7 @@ const BADGES = ["Vegan", "No added MSG", "SANHA Halaal"];
   }
 
   .story--farm {
+    padding-top: clamp(56px, 7.6vw, 110px);
     background: var(--cream);
   }
 
@@ -84,13 +93,28 @@ const BADGES = ["Vegan", "No added MSG", "SANHA Halaal"];
 
   .story__inner {
     display: grid;
-    grid-template-columns: minmax(0, 714px) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
     align-items: center;
     gap: clamp(40px, 5.6vw, 80px);
   }
 
   .story__inner--flip {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 634px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+  }
+
+  .story__photo {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-card);
+    object-fit: cover;
+  }
+
+  .story__photo--farm {
+    aspect-ratio: 640 / 780;
+  }
+
+  .story__photo--backyard {
+    aspect-ratio: 560 / 680;
   }
 
   .story__eyebrow {
@@ -118,60 +142,64 @@ const BADGES = ["Vegan", "No added MSG", "SANHA Halaal"];
 
   .story__copy :global(.story__logo) {
     margin-top: 32px;
-    max-width: 340px;
+    max-width: 300px;
   }
 
-  .made {
-    padding-block: clamp(80px, 8.6vw, 124px);
-    background: var(--yellow);
-    text-align: center;
-  }
-
-  .made__heading {
-    color: var(--red);
-    font-size: clamp(56px, 7.6vw, 110px);
-    line-height: 0.91;
-  }
-
-  .made__text {
-    max-width: 650px;
-    margin: 32px auto 0;
-    font-size: 19px;
-    line-height: 30px;
-  }
-
-  .made__badges {
+  .gallery {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-    margin-top: 36px;
+    gap: 24px;
+    margin-top: 64px;
   }
 
-  .made__badges li {
-    padding: 10px 18px 9px;
-    border: 2.5px solid var(--ink);
-    border-radius: 999px;
-    font-family: var(--font-display);
-    font-size: 16px;
-    line-height: 20px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+  .gallery li {
+    flex: var(--grow) 1 0;
+    min-width: 0;
+    height: clamp(280px, 36vw, 520px);
+  }
+
+  .gallery :global(img) {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-card);
+    object-fit: cover;
   }
 
   @media (max-width: 960px) {
-    .story-hero__tile {
-      justify-self: end;
-      margin-top: -8px;
-    }
-
     .story__inner,
     .story__inner--flip {
       grid-template-columns: 1fr;
     }
 
-    .story__inner--flip > :global(.needed--image) {
-      order: -1;
+    .story__photo--farm {
+      order: 1;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 40px;
+    }
+
+    .gallery li {
+      height: auto;
+      aspect-ratio: 173 / 240;
+    }
+
+    .gallery li:first-child {
+      grid-column: 1 / -1;
+      aspect-ratio: 358 / 250;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .story-hero__photo {
+      aspect-ratio: 358 / 300;
+      object-position: 55% 50%;
+    }
+
+    .story__photo--farm {
+      aspect-ratio: 358 / 440;
     }
   }
 </style>
