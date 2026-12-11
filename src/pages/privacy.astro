@@ -1,0 +1,94 @@
+---
+import Base from "../layouts/Base.astro";
+import { CONTACT } from "../data/site";
+
+const UPDATED = "10 December 2026";
+---
+<Base title="Privacy notice" description="What Flaming Thai does with the details you give us through this website, and how to ask us about them.">
+  <section class="page-hero">
+    <div class="page-hero__inner wrap">
+      <div>
+        <h1 class="display display--page">Privacy</h1>
+        <p class="lede page-hero__lede">What we do with the details you give us on this website, and how to ask us about them.</p>
+      </div>
+    </div>
+  </section>
+
+  <article class="privacy wrap">
+    <p class="privacy__updated">Last updated {UPDATED}</p>
+
+    <h2>Who we are</h2>
+    <p>This website belongs to {CONTACT.company}, the maker of Flaming Thai, at {CONTACT.addressLines.join(", ")}. We are the responsible party for the personal information you give us here, as the Protection of Personal Information Act (POPIA) puts it.</p>
+
+    <h2>What we collect, and why</h2>
+    <h3>Wholesale enquiries</h3>
+    <p>The <a href="/contact/#wholesale">wholesale form</a> asks for your name, business name and type, email, phone number, city or province, and anything you tell us about your business. It arrives as an email to our wholesale team. We use it only to answer your enquiry and, if we end up working together, to supply you.</p>
+    <h3>Newsletter</h3>
+    <p>The newsletter form takes only your email address, and we store it with the date you signed up. We use it only to send you the Flaming Thai newsletter. Before the first one, we'll ask you to confirm the address is yours. Every newsletter has a link to unsubscribe, or you can email us and we'll remove you.</p>
+    <h3>Everything else</h3>
+    <p>You can browse the site without giving us anything. We don't use analytics, advertising or tracking cookies.</p>
+
+    <h2>Who else handles it</h2>
+    <ul>
+      <li><strong>Cloudflare</strong> hosts this website, stores newsletter sign-ups and delivers the form emails. Its servers can be outside South Africa. To keep spam out, the forms run Cloudflare Turnstile, which looks at technical signals from your browser, and we briefly use your IP address to limit how often a form can be sent.</li>
+      <li><strong>Nispero</strong> built and runs the website for us, and can see the stored newsletter sign-ups to look after them.</li>
+      <li><strong>TikTok</strong>: the creator videos only load from TikTok when you press play. From then on, TikTok's own privacy policy applies to that video.</li>
+    </ul>
+    <p>We don't sell your details or share them with anyone else for their marketing.</p>
+
+    <h2>How long we keep it</h2>
+    <p>We keep enquiry emails for as long as we need them to deal with you as a customer or potential customer. We keep your newsletter address until you unsubscribe.</p>
+
+    <h2>Your rights</h2>
+    <p>You can ask us what we hold about you, ask us to correct or delete it, or object to how we use it. Email <a href={`mailto:${CONTACT.wholesaleEmail}`}>{CONTACT.wholesaleEmail}</a> or call <a href={CONTACT.phoneHref}>{CONTACT.phoneDisplay}</a>. If you're not happy with our answer, you can complain to the <a href="https://inforegulator.org.za" rel="noopener" target="_blank">Information Regulator</a>.</p>
+  </article>
+</Base>
+
+<style>
+  .privacy {
+    max-width: 760px;
+    padding-block: clamp(40px, 6vw, 72px) clamp(64px, 8vw, 112px);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  .privacy__updated {
+    color: var(--maroon);
+    font-size: 14px;
+  }
+
+  .privacy h2 {
+    margin-top: 44px;
+    font-family: var(--font-display);
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 400;
+    line-height: 1.05;
+    text-transform: uppercase;
+  }
+
+  .privacy h3 {
+    margin-top: 24px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .privacy p,
+  .privacy ul {
+    margin-top: 12px;
+  }
+
+  .privacy ul {
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+
+  .privacy li + li {
+    margin-top: 10px;
+  }
+
+  .privacy a {
+    color: var(--red);
+    font-weight: 700;
+    text-underline-offset: 3px;
+  }
+</style>

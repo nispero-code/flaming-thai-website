@@ -39,7 +39,8 @@ To change a value, run `make sops-decrypt`, edit the plaintext file, then run `m
 | What | Where |
 | --- | --- |
 | Pages | `src/pages/` |
-| Sauces, recipes, TikTok videos, contact details, stockists | `src/data/` |
+| Sauces, recipes, contact details, stockists | `src/data/` |
+| Creator TikTok videos | marked for the site in the Nispero app; read from the feed in `src/data/creator-feed.json` (alt text and recipe titles in `src/data/tiktok.ts`) |
 | Wholesale form choices (shared by the page and the Worker) | `src/data/wholesale.ts` |
 | Form sending, Turnstile loading | `src/scripts/forms.ts` |
 | Form endpoints | `worker/index.ts` |
@@ -49,6 +50,8 @@ To change a value, run `make sops-decrypt`, edit the plaintext file, then run `m
 | Card and tile colours | `src/data/tones.ts` and `.tone-*` in `src/styles/global.css` |
 
 Colours are classes rather than `style=""` attributes because the Content Security Policy doesn't allow inline styles.
+
+The creator videos aren't kept here. In the Nispero app, the creators' posts for Flaming Thai each have "Show" / "Leave off" for the website; the build reads the ones marked "Show" from the feed link in `src/data/creator-feed.json` and downloads their covers. CI checks the feed every morning and rebuilds only when it changed, by comparing its hash with the `/feed-version.txt` of the live site (the `live` address in the same file). To pick a change up straight away, run the workflow by hand ("Run workflow" in GitHub Actions). A video with no entry in `NOTES` in `src/data/tiktok.ts` gets a generic alt text and stays off the recipes page.
 
 A photo still to come is a `<PhotoNeeded>` block; replace it with an `<Image>` once the photo arrives. A recipe photo goes in `src/assets/recipes/` and its import in `src/data/recipes.ts`.
 

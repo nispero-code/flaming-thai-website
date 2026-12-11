@@ -27,7 +27,7 @@ Decided 2026-12-10: we launch without waiting for these, then send them all in o
 
 ### Facts to confirm
 
-- [ ] **"Walmart" in the stockist list.** Walmart doesn't trade under its own name in South Africa (it owns Makro and Game through Massmart). Should it be Game, or removed?
+- [ ] **Game?** We took "Walmart" off the stockist list: it doesn't trade under its own name in South Africa (it owns Makro, already listed, and Game). Are the sauces in Game too?
 - [ ] **Checkers exclusives:** the design says Extra Hot Sriracha, Extra Hot Sriracha Mayo, Mild Sriracha, Sriracha Ketchup and Sweet Chilli. The previous site said only Mild Sriracha, Sriracha Ketchup and Sweet Chilli. Which is right? The product pages say "Checkers only" for the design's five.
 - [ ] **Product pages** (/sauces/…): descriptions, ingredients, allergens and sizes come from the label artwork via the old site. Please check them, and give the heat level for the sauces that have none (Sriracha, Sriracha Ketchup, Korean Gochujang, Asian Sticky BBQ, both sweet chillis).
 - [ ] **Claims on /our-story/:** "Vegan", "No added MSG" and "SANHA Halaal". Do these apply to the whole range, including the mayos? SANHA allows its name only with a current certificate.
@@ -36,7 +36,7 @@ Decided 2026-12-10: we launch without waiting for these, then send them all in o
 
 ### Privacy (POPIA)
 
-- [ ] **Who is the responsible party** for personal information collected by the forms (Malinco Foods (Pty) Ltd?), and a contact for privacy requests. We'll add a short privacy notice and the consent line under the newsletter form.
+- [ ] **Check the privacy notice** at /privacy/. It names Malinco Foods (Pty) Ltd as responsible for the form data and Dom (`dom@malincofoods.co.za`, 021 701 0640) as the contact for privacy requests. Correct?
 - [ ] **Newsletter consent:** anyone can type someone else's address into the sign-up. Before an address on the stored list gets a newsletter, it needs a confirmation email (double opt-in), which a mailing tool does for you.
 
 ## From the designer
@@ -49,10 +49,14 @@ Decided 2026-12-10: we launch without waiting for these, then send them all in o
 - [x] Cloudflare API token for CI (*Workers Scripts: Edit* and *D1: Edit* on this account only) into `CLOUDFLARE_API_TOKEN` in `.env.prod`.
 - [ ] GitHub: a `production` environment limited to `main` with the secret `SOPS_AGE_KEY`.
 - [x] Newsletter sign-ups stored in D1 (`flaming-thai-website`), not emailed.
-- [ ] Move `flamingthai.co.za` DNS to Cloudflare (nameservers at GoDaddy; Roger has access). Last step before launch. There are no email records on the domain, so nothing else breaks; the GoDaddy site stops being served.
-- [ ] Onboard `flamingthai.co.za` to Cloudflare Email Service (needs the DNS move; sends as `website@flamingthai.co.za`), have Dom click Cloudflare's one-time "verify this address" link, and send a test enquiry. Recipients live in two places in `wrangler.jsonc` (`vars` and `send_email.allowed_destination_addresses`); keep them in step.
-- [ ] Launch day: add `routes: [{ "pattern": "flamingthai.co.za", "custom_domain": true }]` to `wrangler.jsonc` plus a www → apex redirect rule, set `workers_dev: false` (otherwise the workers.dev copy stays public), set `PUBLIC_INDEXABLE=true`, and submit the sitemap in Google Search Console.
-- [ ] Write the privacy page (POPIA) and link it under both forms, once Flaming Thai has answered the privacy questions above.
+- [x] Form mail sends from `website@forms.nispero.co` (Cloudflare Email Service on our `nispero.co`, ready 2026-12-11). `flamingthai.co.za` stays at GoDaddy, and Email Service only sends from domains on Cloudflare. To send as Flaming Thai later, use a provider that only needs records at GoDaddy (e.g. Resend).
+- [ ] Have Dom click Cloudflare's one-time "verify this address" link for `dom@malincofoods.co.za`, then send a test enquiry. Recipients live in two places in `wrangler.jsonc` (`vars` and `send_email.allowed_destination_addresses`); keep them in step.
+- [ ] Hosting: the domain stays at GoDaddy (their DNS stays theirs). `www.flamingthai.co.za` is the site's address:
+  - Serve it as a Cloudflare for SaaS custom hostname on our `nispero.co` zone, routed to this Worker.
+  - At GoDaddy: a CNAME for `www` plus the TXT validation records Cloudflare gives, and forward the bare `flamingthai.co.za` to `https://www.flamingthai.co.za` (check that the forward works over HTTPS too).
+  - Disconnect the GoDaddy Website Builder site from the domain.
+- [ ] Launch day: set `workers_dev: false` (otherwise the workers.dev copy stays public), set `PUBLIC_INDEXABLE=true`, point `live` in `src/data/creator-feed.json` at `https://www.flamingthai.co.za` (the daily creator-video check reads the live site there), and submit the sitemap in Google Search Console.
+- [x] Privacy notice (POPIA) at /privacy/, linked under both forms and in the footer.
 - [ ] Send a real test enquiry and newsletter sign-up end to end after each of the steps above.
-- [ ] In a normal browser, check that a TikTok video plays when its card is clicked. From our headless test browser TikTok's player answered 403 (`player_sdk_error 1004`), which is probably bot blocking but isn't confirmed.
+- [x] TikTok videos play in a normal browser (Roger, 2026-12-10); the 403 was our headless browser being blocked.
 - [ ] Check that the real Turnstile widget renders with no CSP errors in the console. The test keys did, but the production widget may load different resources.

@@ -2,7 +2,7 @@
 // A TikTok cover that links to the video. With JavaScript, a click swaps the cover for TikTok's
 // player in place, so nothing loads from TikTok until someone asks to watch.
 import { Image } from "astro:assets";
-import { tiktokUrl, type TikTokVideo } from "../data/tiktok";
+import type { TikTokVideo } from "../data/tiktok";
 
 interface Props {
   video: TikTokVideo;
@@ -10,8 +10,8 @@ interface Props {
 }
 const { video, sizes } = Astro.props;
 ---
-<a class="tiktok-card" href={tiktokUrl(video)} target="_blank" rel="noopener" data-tiktok={video.videoId} aria-label={`Watch @${video.handle} on TikTok: ${video.alt}`}>
-  <Image src={video.cover} alt="" widths={[300, 450, 600]} sizes={sizes} loading="lazy" />
+<a class="tiktok-card" href={video.url} target="_blank" rel="noopener" data-tiktok={video.videoId} aria-label={`Watch @${video.handle} on TikTok: ${video.alt}`}>
+  <Image src={video.cover} inferSize alt="" widths={[300, 450, 600]} sizes={sizes} loading="lazy" />
   <span class="tiktok-card__play" aria-hidden="true">
     <svg viewBox="0 0 24 24" width="30" height="30"><path fill="currentColor" d="M8 5.5v13l11-6.5z" /></svg>
   </span>
@@ -99,7 +99,8 @@ const { video, sizes } = Astro.props;
     overflow-wrap: anywhere;
   }
 
-  :global(.tiktok-card--playing) iframe {
+  /* The iframe is created by the script above, so it has no scoped-style attribute: match it globally. */
+  :global(.tiktok-card--playing iframe) {
     position: absolute;
     inset: 0;
     z-index: 2;

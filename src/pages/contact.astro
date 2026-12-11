@@ -34,7 +34,7 @@ import { CONTACT } from "../data/site";
           </div>
           <div class="field">
             <label class="field__label" for="f-phone">Phone <span aria-hidden="true">*</span></label>
-            <input class="field__control" id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="021 000 0000" maxlength={FIELD_LIMITS.phone} pattern="[0-9 ()+.\-]{9,}" required />
+            <input class="field__control" id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="021 000 0000" maxlength={FIELD_LIMITS.phone} pattern="[0-9 \(\)+.\-]{9,}" required />
           </div>
           <div class="field">
             <label class="field__label" for="f-type">Type of business <span aria-hidden="true">*</span></label>
@@ -75,7 +75,7 @@ import { CONTACT } from "../data/site";
           <div class="field--wide" data-turnstile></div>
           <div class="enquiry__actions field--wide">
             <button class="btn" type="submit">Send enquiry</button>
-            <p class="enquiry__note">Fields marked * are required.</p>
+            <p class="enquiry__note">Fields marked * are required. We use your details only to answer your enquiry (<a href="/privacy/">privacy notice</a>).</p>
           </div>
           <p class="enquiry__status field--wide" data-form-status role="status" aria-live="polite"></p>
           <noscript><p class="enquiry__status field--wide" data-tone="error">This form needs JavaScript. Please email <a href={`mailto:${CONTACT.wholesaleEmail}`}>{CONTACT.wholesaleEmail}</a> instead.</p></noscript>

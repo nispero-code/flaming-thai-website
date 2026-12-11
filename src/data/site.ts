@@ -27,4 +27,4 @@ export const SOCIAL = [
   // TikTok: the brand's own account isn't known yet (TODO.md).
 ] as const;
 
-export const STOCKISTS = ["Checkers", "Pick n Pay", "Spar", "Food Lover’s Market", "Makro", "Walmart"] as const;
+export const STOCKISTS = ["Checkers", "Pick n Pay", "Spar", "Food Lover’s Market", "Makro"] as const;

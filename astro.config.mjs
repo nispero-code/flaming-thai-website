@@ -1,10 +1,11 @@
 // @ts-check
 import { defineConfig, envField } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import creatorFeed from "./src/data/creator-feed.json" with { type: "json" };
 
 // The production domain. Canonical URLs, the sitemap and social cards are built from it,
 // so they stay correct while the site is previewed on workers.dev before launch.
-const SITE = "https://flamingthai.co.za";
+const SITE = "https://www.flamingthai.co.za";
 
 export default defineConfig({
   site: SITE,
@@ -13,7 +14,9 @@ export default defineConfig({
   // Inline all CSS: the pages are small, and a separate stylesheet blocks the first paint.
   build: { format: "directory", inlineStylesheets: "always" },
   integrations: [sitemap()],
-  image: { responsiveStyles: true },
+  // Creator video covers come from the creator feed's host; Astro downloads and optimises them at
+  // build time, so the pages still only load images from this site.
+  image: { responsiveStyles: true, domains: creatorFeed.feed ? [new URL(creatorFeed.feed).hostname] : [] },
   // Emit every asset as a file: the CSP has no `data:` for fonts, and files cache across pages.
   vite: { build: { assetsInlineLimit: 0 } },
   env: {

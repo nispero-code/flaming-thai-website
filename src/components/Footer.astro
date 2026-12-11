@@ -22,6 +22,7 @@ const columns = [
             <label>Leave this empty <input name="fax_number_2" type="text" tabindex="-1" autocomplete="off" /></label>
           </div>
           <div class="newsletter__turnstile" data-turnstile></div>
+          <p class="newsletter__consent">We'll email you to confirm first. <a href="/privacy/">Privacy notice</a></p>
           <p class="newsletter__status" data-form-status role="status" aria-live="polite"></p>
         </form>
       </section>
@@ -40,7 +41,7 @@ const columns = [
     <p class="site-footer__word" aria-hidden="true">Flaming Thai</p>
     <div class="site-footer__legal">
       <p>Made by {CONTACT.company} · <em>A Family of Flavour</em> · 11 Westlake Drive, Cape Town · <a href={CONTACT.malincoHref} rel="noopener" target="_blank">malincofoods.co.za</a></p>
-      <p>© {year} Flaming Thai</p>
+      <p><a href="/privacy/">Privacy</a> · © {year} Flaming Thai</p>
     </div>
   </div>
 </footer>
@@ -106,6 +107,16 @@ const columns = [
   .newsletter__input:focus-visible {
     outline: 3px solid var(--gold);
     outline-offset: 2px;
+  }
+
+  .newsletter__consent {
+    flex-basis: 100%;
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .newsletter__consent a {
+    text-underline-offset: 2px;
   }
 
   .newsletter__status {

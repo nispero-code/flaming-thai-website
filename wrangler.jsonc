@@ -19,8 +19,9 @@
   "vars": {
     // Who receives wholesale enquiries, and who the mails come from.
     "WHOLESALE_TO": "dom@malincofoods.co.za",
-    // flamingthai.co.za must be onboarded to Cloudflare Email Service before mail can go out (TODO.md).
-    "MAIL_FROM": "Flaming Thai website <website@flamingthai.co.za>"
+    // Sent from our own forms.nispero.co (onboarded to Email Service on nispero.co): flamingthai.co.za
+    // stays at GoDaddy, and Email Service only sends from domains whose DNS is on Cloudflare.
+    "MAIL_FROM": "Flaming Thai website <website@forms.nispero.co>"
   },
   // Form mail goes out through Cloudflare Email Service. Sending only to verified addresses in the
   // account is free, so the recipients above must be listed here too and verified (TODO.md).
@@ -28,7 +29,7 @@
     {
       "name": "EMAIL",
       "allowed_destination_addresses": ["dom@malincofoods.co.za"],
-      "allowed_sender_addresses": ["website@flamingthai.co.za"]
+      "allowed_sender_addresses": ["website@forms.nispero.co"]
     }
   ],
   // Newsletter sign-ups. Schema in migrations/, applied by CI before each deploy.
