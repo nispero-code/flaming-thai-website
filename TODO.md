@@ -47,7 +47,7 @@ Decided 2026-12-10: we launch without waiting for these, then send them all in o
 
 - [x] Cloudflare account: roger@nispero.co's account, workers.dev subdomain `nispero-co`, Turnstile widget for the preview host and both production hostnames (keys in `.env.prod.enc`).
 - [x] Cloudflare API token for CI (*Workers Scripts: Edit* and *D1: Edit* on this account only) into `CLOUDFLARE_API_TOKEN` in `.env.prod`.
-- [ ] GitHub: a `production` environment limited to `main` with the secret `SOPS_AGE_KEY`.
+- [x] GitHub: a `production` environment limited to `main` with the secret `SOPS_AGE_KEY`.
 - [x] Newsletter sign-ups stored in D1 (`flaming-thai-website`), not emailed.
 - [x] Form mail sends from `website@forms.nispero.co` (Cloudflare Email Service on our `nispero.co`, ready 2026-12-11). `flamingthai.co.za` stays at GoDaddy, and Email Service only sends from domains on Cloudflare. To send as Flaming Thai later, use a provider that only needs records at GoDaddy (e.g. Resend).
 - [ ] Have Dom click Cloudflare's one-time "verify this address" link for `dom@malincofoods.co.za`, then send a test enquiry. Recipients live in two places in `wrangler.jsonc` (`vars` and `send_email.allowed_destination_addresses`); keep them in step.
