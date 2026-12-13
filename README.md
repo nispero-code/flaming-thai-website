@@ -4,7 +4,7 @@ The marketing site for Flaming Thai hot sauces: homepage, recipes, our story, an
 
 - **Astro** builds a fully static site into `dist/`.
 - **Cloudflare Workers** serves it. Pages and images come straight from the asset store; only `/api/*` runs code (`worker/index.ts`).
-- **Forms** post to the Worker, which checks Cloudflare Turnstile, rate-limits per IP and validates every field. A wholesale enquiry is emailed through Cloudflare Email Service with the visitor's address as Reply-To; a newsletter sign-up is stored in Cloudflare D1 (SQLite).
+- **Forms** post to the Worker, which checks Cloudflare Turnstile, rate-limits per IP and validates every field. A wholesale enquiry is emailed through Resend (as `website@flamingthai.co.za`) with the visitor's address as Reply-To; a newsletter sign-up is stored in Cloudflare D1 (SQLite).
 
 Outstanding content and launch steps are in [TODO.md](TODO.md).
 
