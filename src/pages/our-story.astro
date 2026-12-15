@@ -1,12 +1,12 @@
 ---
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
-import PhotoNeeded from "../components/PhotoNeeded.astro";
 import chilliesDrying from "../assets/story/chillies-drying.jpg";
 import chilliPlants from "../assets/story/chilli-plants.jpg";
 import farmRows from "../assets/story/farm-rows.jpg";
 import youngPlant from "../assets/story/young-plant.jpg";
 import chilliField from "../assets/story/chilli-field.jpg";
+import backyardFarmsLogo from "../assets/brand/backyard-farms-logo.jpg";
 import backyardFarmsGrower from "../assets/story/backyard-farms-grower.jpg";
 
 const GALLERY = [
@@ -49,7 +49,7 @@ const GALLERY = [
         <p class="eyebrow story__eyebrow">Product development</p>
         <h2 class="display story__heading" id="backyard-heading">Still growing with Backyard Farms</h2>
         <p class="story__text">We still work with Backyard Farms and their partner farmers in townships and communities around the Western Cape. Their backyard plots are too small to supply the volume our full range needs, so together we use them for product development.</p>
-        <PhotoNeeded kind="Logo" tone="green" class="story__logo">Backyard Farms logo with its ™, used exactly as supplied.</PhotoNeeded>
+        <Image class="story__logo" src={backyardFarmsLogo} alt="Backyard Farms. Uplifting lives, uplifting flavour." widths={[300, 600]} sizes="300px" />
       </div>
       <Image class="story__photo story__photo--backyard" src={backyardFarmsGrower} alt="A smiling Backyard Farms grower in a blue work jacket, holding a watering can" widths={[480, 560, 840, 1120]} sizes="(max-width: 960px) 92vw, 560px" />
     </div>
@@ -140,9 +140,13 @@ const GALLERY = [
     max-width: 610px;
   }
 
-  .story__copy :global(.story__logo) {
+  /* The logo is a JPEG on white; multiply lets the section colour show through. */
+  .story__logo {
+    width: 100%;
+    height: auto;
     margin-top: 32px;
     max-width: 300px;
+    mix-blend-mode: multiply;
   }
 
   .gallery {

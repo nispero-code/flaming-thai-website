@@ -18,7 +18,7 @@ Decided 2026-12-10: we launch without waiting for these, then send them all in o
 - [ ] **Story photos** (placeholders on /our-story/):
   - The West Coast family on their farm, picking chillies with the vineyards behind. 4:5 portrait. Their permission, and whether to name them.
   - A Backyard Farms partner in her backyard plot with young chilli plants. 4:5 portrait. Her permission.
-  - Backyard Farms logo with its ™, exactly as supplied (SVG preferred).
+  - [x] Backyard Farms logo: on the page as supplied (JPEG, 2026-12-15). An SVG would be sharper if they have one.
 - [ ] **Recipe photos** for the seven recipes marked "Photo to come".
 - [x] **The recipes themselves:** ingredients, method and a tip for all ten, from `Flaming_Thai_website_recipes.pdf` (2026-12-15). Still open from that document: allergen lines once the packaging is checked, heat labels from the brand's heat ladder, and the Unsplash/Pexels licence and source link for each photo.
 - [ ] **Flaming Thai's own TikTok account**, for the "Follow" links in the footer. We only have Instagram (`@flaming_thai`).
