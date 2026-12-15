@@ -8,7 +8,7 @@ Decided 2026-12-10: we launch without waiting for these, then send them all in o
 
 ### Forms and email
 
-- [ ] **Wholesale enquiries go to `dom@malincofoods.co.za`.** Is that right, or should others get them too? The form promises a reply "within two working days"; OK?
+- [ ] **Wholesale enquiries go to `info@malincofoods.co.za`** (changed from Dom on 2026-12-15). Is that right, or should others get them too? The form promises a reply "within two working days"; OK?
 - [ ] **Newsletter: do you use a mailing tool** (Mailchimp, Klaviyo or similar)? Sign-ups are kept in a list on our side for now. Nobody on it has confirmed their address yet, so it can't be mailed as it is: a mailing tool's confirmation email (double opt-in) fixes that, and we'll move the list over.
 - [ ] **`info@flamingthai.co.za` can't receive mail today.** The domain has no mail (MX) records, so anything sent to the "General enquiries" address on the contact page bounces. Tell us where that address should be delivered (e.g. forward to an existing Malinco mailbox), or which address to show instead.
 - [ ] **Cancel the GoDaddy Website Builder plan** now that the new site is live, so you stop paying for it.
