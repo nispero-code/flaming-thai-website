@@ -20,7 +20,7 @@ Decided 2026-12-10: we launch without waiting for these, then send them all in o
   - A Backyard Farms partner in her backyard plot with young chilli plants. 4:5 portrait. Her permission.
   - Backyard Farms logo with its ™, exactly as supplied (SVG preferred).
 - [ ] **Recipe photos** for the seven recipes marked "Photo to come".
-- [ ] **The recipes themselves:** ingredients and method for all eight. Without them there are no recipe pages: the cards on /recipes/ and on the product pages don't open a recipe yet. (The design itself marks "Gochujang sticky ribs" as a placeholder.)
+- [x] **The recipes themselves:** ingredients, method and a tip for all ten, from `Flaming_Thai_website_recipes.pdf` (2026-12-15). Still open from that document: allergen lines once the packaging is checked, heat labels from the brand's heat ladder, and the Unsplash/Pexels licence and source link for each photo.
 - [ ] **Flaming Thai's own TikTok account**, for the "Follow" links in the footer. We only have Instagram (`@flaming_thai`).
 - [ ] **Permission from the TikTok creators** (`@pleasure_98`, `@bukeka_mazibuko`, `@temiecash_`, `@cookingwith_gaylin`) to show their video covers on the site.
 - [ ] **Online shop?** "Shop sauces" goes to the stockist list because there's no web shop. If there is one (Takealot, own store), send the link.

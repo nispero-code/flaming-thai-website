@@ -118,7 +118,7 @@ const flame = "M6.6 0C7.3 3.4 13 5.8 13 10.7 13 14.3 10.1 17 6.5 17S0 14.3 0 10.
               </div>
               <div class="promo__frame">
                 {recipe.image.kind === "photo" ? (
-                  <Image src={recipe.image.image} alt={recipe.image.alt} widths={[220, 440]} sizes="220px" loading="lazy" />
+                  <Image src={recipe.image.image} alt={recipe.image.alt} data-focus={recipe.image.focus} widths={[220, 440]} sizes="220px" loading="lazy" />
                 ) : (
                   <div class="placeholder"><b>Image needed</b>{recipe.image.brief}</div>
                 )}

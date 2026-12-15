@@ -17,7 +17,7 @@ const Heading = `h${headingLevel}` as const;
 <li class="recipe" id={recipe.slug} data-category={categoryId(recipe.category)}>
   <a class={`recipe__photo tone-${recipe.tint}`} href={recipeHref(recipe)} tabindex="-1" aria-hidden="true">
     {recipe.image.kind === "photo" ? (
-      <Image src={recipe.image.image} alt="" widths={[320, 480, 640]} sizes="(max-width: 600px) 92vw, (max-width: 960px) 45vw, 314px" loading={eager ? "eager" : "lazy"} />
+      <Image src={recipe.image.image} alt="" data-focus={recipe.image.focus} widths={[320, 480, 640]} sizes="(max-width: 600px) 92vw, (max-width: 960px) 45vw, 314px" loading={eager ? "eager" : "lazy"} />
     ) : (
       <>
         <Image class="recipe__bottle" src={sauce.bottle} alt="" height={228} densities={[1, 2]} loading="lazy" />
@@ -48,7 +48,10 @@ const Heading = `h${headingLevel}` as const;
     background: var(--tone);
   }
 
+  /* Absolute, because a percentage height inside this grid resolves against the photo's own height, so a portrait photo overflowed the square and showed only its top. */
   .recipe__photo > :global(img:not(.recipe__bottle)) {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;

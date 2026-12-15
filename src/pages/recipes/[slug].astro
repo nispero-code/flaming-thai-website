@@ -15,7 +15,7 @@ interface Props {
 }
 const { recipe } = Astro.props;
 const sauce = sauceNamed(recipe.sauce);
-const stats: Array<[string, string]> = [["Time", recipe.time], ...(recipe.serves ? [["Serves", String(recipe.serves)] as [string, string]] : [])];
+const stats: Array<[string, string]> = [["Time", recipe.time], ...(recipe.serves ? [["Serves", recipe.serves] as [string, string]] : [])];
 // Same sauce first, then the rest, four in total.
 const more = RECIPES.filter((other) => other !== recipe)
   .toSorted((a, b) => Number(b.sauce === recipe.sauce) - Number(a.sauce === recipe.sauce))
@@ -34,9 +34,9 @@ if (recipe.method && recipe.image.kind === "photo") {
     description: recipe.intro ?? undefined,
     author: { "@id": absolute("/#organization", site) },
     recipeCategory: recipe.category,
-    recipeYield: recipe.serves ? `${recipe.serves} servings` : undefined,
+    recipeYield: recipe.serves ?? undefined,
     recipeIngredient: recipe.method.ingredients.flatMap((group) => group.items),
-    recipeInstructions: recipe.method.steps.map((step) => ({ "@type": "HowToStep", name: step.head, text: step.text })),
+    recipeInstructions: recipe.method.steps.map((step) => ({ "@type": "HowToStep", text: step })),
   });
 }
 const structuredData = [
@@ -67,6 +67,7 @@ const description = recipe.intro ?? `${recipe.title}, made with Flaming Thai ${r
               <h3>{sauce.name}</h3>
               <p>{sauce.sizes.join(" · ")} squeeze bottle</p>
               <a class="pill" href={sauceHref(sauce)}>View the sauce</a>
+              <p class="where"><a href="/#stockists">Where to buy</a></p>
             </div>
           </div>
         </div>
@@ -74,7 +75,7 @@ const description = recipe.intro ?? `${recipe.title}, made with Flaming Thai ${r
       <div class="rhero__media">
         <div class="frame">
           {recipe.image.kind === "photo" ? (
-            <Image src={recipe.image.image} alt={recipe.image.alt} widths={[480, 720, 1000]} sizes="(max-width: 900px) 92vw, 46vw" loading="eager" fetchpriority="high" />
+            <Image src={recipe.image.image} alt={recipe.image.alt} data-focus={recipe.image.focus} widths={[480, 720, 1000]} sizes="(max-width: 900px) 92vw, 46vw" loading="eager" fetchpriority="high" />
           ) : (
             <div class="placeholder"><b>Image needed</b>{recipe.image.brief}</div>
           )}
@@ -94,7 +95,7 @@ const description = recipe.intro ?? `${recipe.title}, made with Flaming Thai ${r
         {recipe.method ? (
           recipe.method.ingredients.map((group) => (
             <>
-              <h3>{group.group}</h3>
+              {group.group && <h3>{group.group}</h3>}
               <ul role="list">{group.items.map((item) => <li>{item}</li>)}</ul>
             </>
           ))
@@ -105,12 +106,10 @@ const description = recipe.intro ?? `${recipe.title}, made with Flaming Thai ${r
       <section aria-labelledby="steps-title">
         <h2 class="display" id="steps-title">Instructions</h2>
         {recipe.method ? (
-          recipe.method.steps.map((step, index) => (
-            <>
-              <h3>{index + 1}. {step.head}:</h3>
-              <ul role="list"><li>{step.text}</li></ul>
-            </>
-          ))
+          <>
+            <ol class="steps" role="list">{recipe.method.steps.map((step) => <li>{step}</li>)}</ol>
+            {recipe.method.tip && <p class="tip"><b>Tip:</b> {recipe.method.tip}</p>}
+          </>
         ) : (
           <p class="tbc">Method to come</p>
         )}
@@ -126,7 +125,7 @@ const description = recipe.intro ?? `${recipe.title}, made with Flaming Thai ${r
             <li class="mcard" data-sauce={otherSauce.slug}>
               <a class="mcard__img" href={recipeHref(other)} tabindex="-1" aria-hidden="true">
                 {other.image.kind === "photo" ? (
-                  <Image src={other.image.image} alt="" widths={[320, 640]} sizes="(max-width: 900px) 45vw, 300px" loading="lazy" />
+                  <Image src={other.image.image} alt="" data-focus={other.image.focus} widths={[320, 640]} sizes="(max-width: 900px) 45vw, 300px" loading="lazy" />
                 ) : (
                   <Image class="cutout" src={otherSauce.bottle} alt="" height={220} densities={[1, 2]} loading="lazy" />
                 )}
@@ -191,6 +190,8 @@ const description = recipe.intro ?? `${recipe.title}, made with Flaming Thai ${r
     transition: transform .15s ease;
   }
   .pill:hover { transform: translateY(-2px); }
+  .where { margin-top: 12px; font-size: 16px; }
+  .where a { text-decoration: underline; text-underline-offset: 3px; }
 
   .rhero__media { background: var(--c); padding: clamp(20px, 2.4vw, 34px); color: var(--paper); }
   .frame { aspect-ratio: 1; border: 6px solid var(--paper); border-radius: 18px; overflow: hidden; background: var(--tint); }
@@ -231,7 +232,15 @@ const description = recipe.intro ?? `${recipe.title}, made with Flaming Thai ${r
   .method > section + section { padding-left: clamp(24px, 6vw, 96px); padding-right: clamp(24px, 6.5vw, 130px); }
   .method h2 { font-size: clamp(52px, 5.4vw, 90px); }
   .method h3 { margin-top: 34px; font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: clamp(24px, 2.2vw, 34px); line-height: 1; }
-  .method ul { margin-top: 14px; }
+  .method ul, .method ol { margin-top: 14px; }
+  .method .steps { counter-reset: step; }
+  .method .steps li { counter-increment: step; padding-left: 38px; margin-top: 18px; }
+  .method .steps li::before {
+    content: counter(step); left: 0; top: .05em; width: 26px; height: 26px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--c); color: var(--paper);
+    font-family: var(--font-display); font-size: 16px; line-height: 1;
+  }
+  .method .tip { margin-top: 28px; font-family: var(--font-narrow); font-stretch: 80%; font-size: clamp(18px, 1.4vw, 21px); line-height: 1.45; }
   .method li {
     position: relative; padding-left: 26px; margin-top: 12px;
     font-family: var(--font-narrow); font-stretch: 80%; font-size: clamp(18px, 1.4vw, 21px); line-height: 1.45;

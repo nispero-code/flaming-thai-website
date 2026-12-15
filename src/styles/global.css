@@ -96,6 +96,15 @@ img {
   height: auto;
 }
 
+/* Square crops of portrait recipe photos whose dish sits above or below the middle (PhotoFocus in data/recipes.ts). */
+img[data-focus="upper"] {
+  object-position: 50% 35%;
+}
+
+img[data-focus="lower"] {
+  object-position: 50% 72%;
+}
+
 h1,
 h2,
 h3,
