@@ -1,14 +1,10 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Tiger from "../../components/Tiger.astro";
-import TikTokCard from "../../components/TikTokCard.astro";
 import RecipeCard from "../../components/RecipeCard.astro";
 import { RECIPES, RECIPE_CATEGORIES, categoryId } from "../../data/recipes";
-import { TIKTOK_VIDEOS } from "../../data/tiktok";
-
-const creatorVideos = TIKTOK_VIDEOS.filter((video) => video.recipe !== null);
 ---
-<Base title="Recipes" current="/recipes/" description="Recipes from the Flaming Thai kitchen, plus what South Africa's home cooks on TikTok are making with Flaming Thai.">
+<Base title="Recipes" current="/recipes/" description="Recipes from the Flaming Thai kitchen.">
   <section class="kitchen" aria-labelledby="kitchen-heading">
     <div class="wrap">
       <h1 class="display display--sub tiger-heading" id="kitchen-heading"><Tiger />Flaming Thai recipes</h1>
@@ -27,24 +23,6 @@ const creatorVideos = TIKTOK_VIDEOS.filter((video) => video.recipe !== null);
     </div>
   </section>
 
-  <section class="creators" aria-labelledby="creators-heading">
-    <div class="wrap">
-      <div class="creators__head">
-        <h2 class="display display--sub tiger-heading" id="creators-heading"><Tiger />Creator recipes</h2>
-        <p>Home cooks on TikTok, cooking with Flaming Thai.<br /> Tag #AwesomeOnEverything to be featured.</p>
-      </div>
-      <ul class="creator-grid" role="list">
-        {creatorVideos.map((video) => (
-          <li class="creator">
-            <TikTokCard video={video} sizes="(max-width: 600px) 92vw, (max-width: 960px) 45vw, 314px" />
-            <p class="creator__handle">@{video.handle}</p>
-            <h3 class="creator__title">{video.recipe?.title}</h3>
-            <p class="creator__meta">{video.recipe?.sauce} · Watch on TikTok</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
 </Base>
 
 <script>
@@ -107,67 +85,16 @@ const creatorVideos = TIKTOK_VIDEOS.filter((video) => video.recipe !== null);
     color: var(--paper);
   }
 
-  .recipe-grid,
-  .creator-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 48px 24px;
-    margin-top: 48px;
-  }
-
   .recipe-grid {
+    display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 48px 24px;
     margin-top: 56px;
-  }
-
-  .creator__title {
-    margin-top: 8px;
-    color: var(--red);
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: 28px;
-    line-height: 0.97;
-    text-transform: uppercase;
   }
 
   .filters__empty {
     margin-top: 32px;
   }
-
-  .creators {
-    padding-block: clamp(64px, 7.6vw, 110px) var(--section-pad);
-    background: var(--cream);
-  }
-
-  .creators__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px 40px;
-  }
-
-  .creators__head > p {
-    font-size: 17px;
-    line-height: 26px;
-    text-align: right;
-  }
-
-  .creator__meta {
-    margin-top: 10px;
-    color: var(--maroon);
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 20px;
-  }
-
-  .creator__handle {
-    margin-top: 16px;
-    color: var(--red);
-    font-size: 14px;
-    font-weight: 700;
-  }
-
 
   @media (max-width: 1200px) {
     .recipe-grid {
@@ -176,20 +103,14 @@ const creatorVideos = TIKTOK_VIDEOS.filter((video) => video.recipe !== null);
   }
 
   @media (max-width: 960px) {
-    .recipe-grid,
-    .creator-grid {
+    .recipe-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 40px 16px;
-    }
-
-    .creators__head > p {
-      text-align: left;
     }
   }
 
   @media (max-width: 600px) {
-    .recipe-grid,
-    .creator-grid {
+    .recipe-grid {
       grid-template-columns: 1fr;
     }
   }

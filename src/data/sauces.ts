@@ -54,7 +54,6 @@ export interface Sauce {
   name: SauceName;
   /** The full product name from the label. */
   title: string;
-  tryOn: string | null;
   bottle: ImageMetadata;
   card: { tone: Tone; ink: "light" | "dark" };
   checkersExclusive: boolean;
@@ -77,7 +76,6 @@ export const SAUCES: readonly Sauce[] = [
     slug: "sriracha",
     name: "Sriracha",
     title: "Sriracha Hot Sauce",
-    tryOn: "On eggs, noodles, everything",
     bottle: sriracha,
     card: { tone: "brick", ink: "light" },
     checkersExclusive: false,
@@ -102,7 +100,6 @@ export const SAUCES: readonly Sauce[] = [
     slug: "extra-hot-sriracha",
     name: "Extra Hot Sriracha",
     title: "Extra Hot Sriracha Sauce",
-    tryOn: "On anything brave",
     bottle: extraHotSriracha,
     card: { tone: "oxblood", ink: "light" },
     checkersExclusive: true,
@@ -124,7 +121,6 @@ export const SAUCES: readonly Sauce[] = [
     slug: "mild-sriracha",
     name: "Mild Sriracha",
     title: "Mild Sriracha Sauce",
-    tryOn: "On noodles, pizzas, burgers",
     bottle: mildSriracha,
     card: { tone: "green", ink: "light" },
     checkersExclusive: true,
@@ -146,7 +142,6 @@ export const SAUCES: readonly Sauce[] = [
     slug: "sriracha-mayo",
     name: "Sriracha Mayo",
     title: "Sriracha Hot Mayo Style Sauce",
-    tryOn: "On burgers, fries, sushi",
     bottle: srirachaMayo,
     card: { tone: "apricot", ink: "dark" },
     checkersExclusive: false,
@@ -169,7 +164,6 @@ export const SAUCES: readonly Sauce[] = [
     slug: "extra-hot-sriracha-mayo",
     name: "Extra Hot Sriracha Mayo",
     title: "Extra Hot Sriracha Mayo",
-    tryOn: "On toasties and wraps",
     bottle: extraHotSrirachaMayo,
     card: { tone: "orange", ink: "dark" },
     checkersExclusive: true,
@@ -192,7 +186,6 @@ export const SAUCES: readonly Sauce[] = [
     slug: "sriracha-ketchup",
     name: "Sriracha Ketchup",
     title: "Sriracha Ketchup",
-    tryOn: null,
     bottle: srirachaKetchup,
     card: { tone: "mustard", ink: "dark" },
     checkersExclusive: true,
@@ -214,7 +207,6 @@ export const SAUCES: readonly Sauce[] = [
     slug: "korean-gochujang",
     name: "Korean Gochujang",
     title: "Korean Gochujang Sauce",
-    tryOn: "On greens and rice bowls",
     bottle: koreanGochujang,
     card: { tone: "red", ink: "light" },
     checkersExclusive: false,
@@ -237,7 +229,6 @@ export const SAUCES: readonly Sauce[] = [
     slug: "asian-sticky-bbq",
     name: "Asian Sticky BBQ",
     title: "Asian Sticky BBQ Sauce",
-    tryOn: "On wings, ribs, the braai",
     bottle: asianStickyBbq,
     card: { tone: "pink", ink: "dark" },
     checkersExclusive: false,
@@ -259,7 +250,6 @@ export const SAUCES: readonly Sauce[] = [
     slug: "sweet-chilli",
     name: "Sweet Chilli",
     title: "Sweet Chilli Sauce",
-    tryOn: "On spring rolls, satays, dim sum",
     bottle: sweetChilli,
     card: { tone: "blue", ink: "dark" },
     checkersExclusive: true,
@@ -281,7 +271,6 @@ export const SAUCES: readonly Sauce[] = [
     slug: "ginger-soy-sweet-chilli",
     name: "Ginger & Soy Sweet Chilli",
     title: "Ginger & Soy Sweet Chilli",
-    tryOn: "On pizza (trust us)",
     bottle: gingerSoySweetChilli,
     card: { tone: "olive", ink: "dark" },
     checkersExclusive: false,

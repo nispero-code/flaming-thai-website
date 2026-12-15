@@ -23,7 +23,7 @@ Decided 2026-12-10: we launch without waiting for these, then send them all in o
 - [x] **The recipes themselves:** ingredients, method and a tip for all ten, from `Flaming_Thai_website_recipes.pdf` (2026-12-15). Still open from that document: allergen lines once the packaging is checked, heat labels from the brand's heat ladder, and the Unsplash/Pexels licence and source link for each photo.
 - [ ] **Flaming Thai's own TikTok account**, for the "Follow" links in the footer. We only have Instagram (`@flaming_thai`).
 - [ ] **Permission from the TikTok creators** (`@pleasure_98`, `@bukeka_mazibuko`, `@temiecash_`, `@cookingwith_gaylin`) to show their video covers on the site.
-- [ ] **Online shop?** "Shop sauces" goes to the stockist list because there's no web shop. If there is one (Takealot, own store), send the link.
+- [ ] **Online shop?** There is no web shop, so the site has no "Shop sauces" button (the header button is now "Contact"). If there is one (Takealot, own store), send the link.
 
 ### Facts to confirm
 

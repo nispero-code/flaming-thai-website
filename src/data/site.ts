@@ -3,11 +3,7 @@ export const NAV = [
   { label: "Recipes", href: "/recipes/" },
   { label: "Our story", href: "/our-story/" },
   { label: "Stockists", href: "/#stockists" },
-  { label: "Contact", href: "/contact/" },
 ] as const;
-
-// There is no online shop yet (TODO.md), so "Shop sauces" goes to the stockist list.
-export const SHOP_HREF = "/#stockists";
 
 export const CONTACT = {
   wholesaleName: "Dom",

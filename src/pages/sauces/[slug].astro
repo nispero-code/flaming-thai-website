@@ -28,7 +28,7 @@ const facts: Array<[string, string]> = [
   ["Allergens", sauce.allergens],
   ["Storage", STORAGE],
 ];
-const description = `${sauce.title} from Flaming Thai, made in Cape Town. ${sauce.tryOn ? `${sauce.tryOn}.` : ""} ${sizes}.`.replace(/\s+/g, " ").trim();
+const description = `${sauce.title} from Flaming Thai, made in Cape Town. ${sizes}.`;
 if (!Astro.site) throw new Error("astro.config `site` must be set");
 const site = Astro.site;
 const packshot = sauce.photos.find((photo) => photo.kind === "packshot");

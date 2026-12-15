@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import logo from "../assets/brand/logo-tiger.png";
-import { NAV, SHOP_HREF } from "../data/site";
+import { NAV } from "../data/site";
 
 interface Props { current?: string | undefined }
 const { current } = Astro.props;
@@ -19,7 +19,7 @@ const { current } = Astro.props;
           <li><a href={item.href} aria-current={current === item.href ? "page" : undefined}>{item.label}</a></li>
         ))}
       </ul>
-      <a class="btn btn--gold site-nav__shop" href={SHOP_HREF}>Shop sauces</a>
+      <a class="btn btn--gold site-nav__shop" href="/contact/" aria-current={current === "/contact/" ? "page" : undefined}>Contact</a>
     </nav>
   </div>
 </header>

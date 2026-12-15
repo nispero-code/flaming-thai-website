@@ -14,7 +14,6 @@ const Heading = `h${headingLevel}` as const;
     <Image src={sauce.bottle} alt="" height={268} densities={[1, 2]} loading="lazy" />
   </div>
   <Heading class="sauce__name">{sauce.name}</Heading>
-  {sauce.tryOn && <p class="sauce__try">{sauce.tryOn}</p>}
 </a>
 
 <style>
@@ -56,13 +55,6 @@ const Heading = `h${headingLevel}` as const;
     font-size: 26px;
     line-height: 25px;
     text-transform: uppercase;
-  }
-
-  .sauce__try {
-    margin-top: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    line-height: 18px;
   }
 
   @media (max-width: 600px) {
