@@ -4,40 +4,15 @@ What we still need, split by who has to act. Tick items off as they land.
 
 ## Questions for Flaming Thai / Malinco Foods
 
-Decided 2026-12-10: we launch without waiting for these, then send them all in one email once the site is up. Everything below is that email's content. Until they answer, every wholesale enquiry goes to Dom and newsletter sign-ups are stored in our database (see "Newsletter sign-ups" in the README).
+Only open question: **allergens.** Siwe (food safety) checks them after 4 January (Dom, 2026-12-18).
 
-### Forms and email
-
-- [x] **Wholesale enquiries go to `info@malincofoods.co.za`** (confirmed by Dom 2026-12-18; both addresses on /contact/ show it too). Still open: is the "reply within two working days" promise OK? The form promises a reply "within two working days"; OK?
-- [ ] **Newsletter: do you use a mailing tool** (Mailchimp, Klaviyo or similar)? Sign-ups are kept in a list on our side for now. Nobody on it has confirmed their address yet, so it can't be mailed as it is: a mailing tool's confirmation email (double opt-in) fixes that, and we'll move the list over.
-- [x] ~~`info@flamingthai.co.za` can't receive mail today.~~ /contact/ shows `info@malincofoods.co.za` instead (Dom, 2026-12-18). The domain has no mail (MX) records, so anything sent to the "General enquiries" address on the contact page bounces. Tell us where that address should be delivered (e.g. forward to an existing Malinco mailbox), or which address to show instead.
-- [ ] **Cancel the GoDaddy Website Builder plan** now that the new site is live, so you stop paying for it.
-
-### Content
-
-- [ ] **Story photos** (placeholders on /our-story/):
-  - The West Coast family on their farm, picking chillies with the vineyards behind. 4:5 portrait. Their permission, and whether to name them.
-  - A Backyard Farms partner in her backyard plot with young chilli plants. 4:5 portrait. Her permission.
-  - [x] Backyard Farms logo: on the page as supplied (JPEG, 2026-12-15). An SVG would be sharper if they have one.
-- [ ] **Recipe photos** for the seven recipes marked "Photo to come".
-- [x] **The recipes themselves:** ingredients, method and a tip for all ten, from `Flaming_Thai_website_recipes.pdf` (2026-12-15). Still open from that document: allergen lines once the packaging is checked, heat labels from the brand's heat ladder, and the Unsplash/Pexels licence and source link for each photo.
-- [ ] **Flaming Thai's own TikTok account**, for the "Follow" links in the footer. We only have Instagram (`@flaming_thai`).
-- [ ] **Permission from the TikTok creators** (`@pleasure_98`, `@bukeka_mazibuko`, `@temiecash_`, `@cookingwith_gaylin`) to show their video covers on the site.
-- [ ] **Online shop?** There is no web shop, so the site has no "Shop sauces" button (the header button is now "Contact"). If there is one (Takealot, own store), send the link.
-
-### Facts to confirm
-
-- [x] **Walmart is back on the stockist list** (Dom, 2026-12-18). Old question: we took "Walmart" off the stockist list: it doesn't trade under its own name in South Africa (it owns Makro, already listed, and Game). Are the sauces in Game too?
-- [ ] **Checkers exclusives:** the design says Extra Hot Sriracha, Extra Hot Sriracha Mayo, Mild Sriracha, Sriracha Ketchup and Sweet Chilli. The previous site said only Mild Sriracha, Sriracha Ketchup and Sweet Chilli. Which is right? The product pages say "Checkers only" for the design's five.
-- [ ] **Product pages** (/sauces/…): descriptions, ingredients, allergens and sizes come from the label artwork via the old site. Please check them, and give the heat level for the sauces that have none (Sriracha, Sriracha Ketchup, Korean Gochujang, Asian Sticky BBQ, both sweet chillis).
-- [x] **Halaal (certified), vegan and no MSG apply to every product** (Dom, 2026-12-18); "Halaal certified" is now on every sauce page. Allergens: Siwe (food safety) checks them after 4 January. Old question: "Vegan", "No added MSG" and "SANHA Halaal". Do these apply to the whole range, including the mayos? SANHA allows its name only with a current certificate.
-- [x] ~~"10 to 12 tonnes" from the West Coast farm~~: the story now says the West Coast farmers are part of Backyard Farms' smallholder programme, one of several sources (Dom, 2026-12-18). Tonnage dropped.
-- [ ] Office phone `021 701 0640`, office hours 08:00 – 16:00, and the address 11 Westlake Drive, Westlake.
-
-### Privacy (POPIA)
-
-- [ ] **Check the privacy notice** at /privacy/. It names Malinco Foods (Pty) Ltd as responsible for the form data and Dom (`dom@malincofoods.co.za`, 021 701 0640) as the contact for privacy requests. Correct?
-- [ ] **Newsletter consent:** anyone can type someone else's address into the sign-up. Before an address on the stored list gets a newsletter, it needs a confirmation email (double opt-in), which a mailing tool does for you.
+Settled, do not ask the client again:
+- **Newsletter:** sign-ups go into our D1 database. That's the decision (Roger, 2026-12-10). No question about mailing tools, Mailchimp or double opt-in goes to the client.
+- **Forms and email:** enquiries go to `info@malincofoods.co.za`, which is also the address shown on /contact/ and in the privacy notice (Dom, 2026-12-18).
+- **Claims:** every product is Halaal (certified), vegan and has no MSG (Dom, 2026-12-18).
+- **Stockists:** include Walmart (Dom, 2026-12-18).
+- **Our story:** Backyard Farms' smallholder programme, West Coast farmers plus Cape Winelands community gardens, as one of several chilli sources (Dom, 2026-12-18).
+- **Cut by Roger on 2026-12-14, never ask:** reply time, design or recipe photos, the Backyard Farms logo, TikTok account and creator permission, online shop, Game, the tonnage figure, phone/hours/address, the privacy notice, and Checkers exclusives (the design's five stay).
 
 ## From the designer
 

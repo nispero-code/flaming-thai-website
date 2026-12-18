@@ -57,7 +57,7 @@ A photo still to come is a `<PhotoNeeded>` block; replace it with an `<Image>` o
 
 ## Newsletter sign-ups
 
-They live in the D1 database `flaming-thai-website`, table `newsletter_signups` (schema in `migrations/`). Nobody on it has confirmed their address, so don't mail the list as it is (TODO.md, Privacy). To read it:
+They live in the D1 database `flaming-thai-website`, table `newsletter_signups` (schema in `migrations/`). To read it:
 
 ```sh
 pnpm wrangler d1 execute DB --remote --command "SELECT email, signed_up_at FROM newsletter_signups ORDER BY signed_up_at"
