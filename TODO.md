@@ -34,4 +34,4 @@ Settled, do not ask the client again:
 - [x] Privacy notice (POPIA) at /privacy/, linked under both forms and in the footer.
 - [ ] Send a real test enquiry and newsletter sign-up end to end after each of the steps above. Done on the workers.dev preview: Roger's enquiry reached info@malincofoods.co.za (2026-12-18). Repeat once www is live.
 - [x] TikTok videos play in a normal browser (Roger, 2026-12-10); the 403 was our headless browser being blocked.
-- [ ] Check that the real Turnstile widget renders with no CSP errors in the console. The test keys did, but the production widget may load different resources.
+- [x] (2026-12-18, www) Check that the real Turnstile widget renders with no CSP errors in the console. The test keys did, but the production widget may load different resources.
