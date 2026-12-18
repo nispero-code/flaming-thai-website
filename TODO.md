@@ -25,13 +25,13 @@ Settled, do not ask the client again:
 - [x] GitHub: a `production` environment limited to `main` with the secret `SOPS_AGE_KEY`.
 - [x] Newsletter sign-ups stored in D1 (`flaming-thai-website`), not emailed.
 - [x] Form mail goes through Resend as `website@flamingthai.co.za` (decided 2026-12-13; the domain stays at GoDaddy, which rules out Cloudflare Email Service). Send-only API key in `.env.prod.enc` as `RESEND_API_KEY`.
-- [ ] Add `flamingthai.co.za` as a domain in Resend and put the records it shows in GoDaddy DNS (sending records only; nothing else on the domain changes). Until Resend shows it verified, every wholesale enquiry fails.
+- [x] (verified 2026-12-14) Add `flamingthai.co.za` as a domain in Resend and put the records it shows in GoDaddy DNS (sending records only; nothing else on the domain changes). Until Resend shows it verified, every wholesale enquiry fails.
 - [ ] Hosting: the domain stays at GoDaddy (their DNS stays theirs). `www.flamingthai.co.za` is the site's address:
   - Serve it as a Cloudflare for SaaS custom hostname on our `nispero.co` zone, routed to this Worker.
   - At GoDaddy: a CNAME for `www` plus the TXT validation records Cloudflare gives, and forward the bare `flamingthai.co.za` to `https://www.flamingthai.co.za` (check that the forward works over HTTPS too).
   - Disconnect the GoDaddy Website Builder site from the domain.
 - [ ] Launch day: set `workers_dev: false` (otherwise the workers.dev copy stays public), set `PUBLIC_INDEXABLE=true`, point `live` in `src/data/creator-feed.json` at `https://www.flamingthai.co.za` (the daily creator-video check reads the live site there), and submit the sitemap in Google Search Console.
 - [x] Privacy notice (POPIA) at /privacy/, linked under both forms and in the footer.
-- [ ] Send a real test enquiry and newsletter sign-up end to end after each of the steps above.
+- [ ] Send a real test enquiry and newsletter sign-up end to end after each of the steps above. Done on the workers.dev preview: Roger's enquiry reached info@malincofoods.co.za (2026-12-18). Repeat once www is live.
 - [x] TikTok videos play in a normal browser (Roger, 2026-12-10); the 403 was our headless browser being blocked.
 - [ ] Check that the real Turnstile widget renders with no CSP errors in the console. The test keys did, but the production widget may load different resources.
