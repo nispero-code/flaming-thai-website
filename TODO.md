@@ -28,7 +28,7 @@ Settled, do not ask the client again:
 - [x] (verified 2026-12-14) Add `flamingthai.co.za` as a domain in Resend and put the records it shows in GoDaddy DNS (sending records only; nothing else on the domain changes). Until Resend shows it verified, every wholesale enquiry fails.
 - [x] Hosting (live 2026-12-18): `www.flamingthai.co.za` is a Cloudflare for SaaS custom hostname on our `nispero.co` zone. Fallback origin `flamingthai-origin.nispero.co` (AAAA 100::, proxied); Worker route `www.flamingthai.co.za/*` on the `nispero.co` zone, created through the API, not in `wrangler.jsonc`, because the CI token has no Workers Routes permission. GoDaddy: `www` CNAME to the fallback origin, ownership + ACME TXT records, apex forwarded (301) to https://www. Website Builder disconnected.
 - [x] Launch switches (2026-12-18): `workers_dev: false`, `PUBLIC_INDEXABLE=true`, creator feed `live` is www.
-- [ ] Roger: add www.flamingthai.co.za to Google Search Console and submit https://www.flamingthai.co.za/sitemap-index.xml.
+- [x] (2026-12-18) Google Search Console: www.flamingthai.co.za added, sitemap https://www.flamingthai.co.za/sitemap-index.xml fetched.
 - [ ] Other Flaming Thai domains (.co.uk etc.): forward to https://www.flamingthai.co.za at GoDaddy.
 - [ ] Malinco: cancel the GoDaddy Website Builder plan.
 - [x] Privacy notice (POPIA) at /privacy/, linked under both forms and in the footer.
