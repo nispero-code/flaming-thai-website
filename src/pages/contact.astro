@@ -4,11 +4,11 @@ import Tiger from "../components/Tiger.astro";
 import { BUSINESS_TYPES, FIELD_LIMITS, MONTHLY_VOLUMES, SAUCE_NAMES } from "../data/wholesale";
 import { CONTACT } from "../data/site";
 ---
-<Base title="Wholesale & contact" current="/contact/" description="Flaming Thai supplies restaurants, bars and food service companies throughout South Africa. Send a wholesale enquiry or get in touch with Malinco Foods in Cape Town.">
+<Base title="Contact & wholesale enquiries" current="/contact/" description="Flaming Thai supplies restaurants, bars and food service companies throughout South Africa. Send a wholesale enquiry or get in touch with Malinco Foods in Cape Town.">
   <section class="contact">
     <div class="contact__inner wrap">
       <div class="enquiry" id="wholesale">
-        <h1 class="display enquiry__heading" id="enquiry-heading">Wholesale enquiry</h1>
+        <h1 class="display enquiry__heading" id="enquiry-heading">Contact &amp; wholesale enquiries</h1>
         <form class="enquiry__form" action="/api/wholesale" method="post" data-form="wholesale" data-success={`Thanks, your enquiry is with ${CONTACT.wholesaleName}. We’ll be in touch within two working days.`} aria-labelledby="enquiry-heading" novalidate>
           <div class="field">
             <label class="field__label" for="f-name">Your name <span aria-hidden="true">*</span></label>
@@ -68,7 +68,7 @@ import { CONTACT } from "../data/site";
             <p class="enquiry__note">Fields marked * are required. We use your details only to answer your enquiry (<a href="/privacy/">privacy notice</a>).</p>
           </div>
           <p class="enquiry__status field--wide" data-form-status role="status" aria-live="polite"></p>
-          <noscript><p class="enquiry__status field--wide" data-tone="error">This form needs JavaScript. Please email <a href={`mailto:${CONTACT.wholesaleEmail}`}>{CONTACT.wholesaleEmail}</a> instead.</p></noscript>
+          <noscript><p class="enquiry__status field--wide" data-tone="error">This form needs JavaScript. Please email <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> instead.</p></noscript>
         </form>
       </div>
 
@@ -76,7 +76,7 @@ import { CONTACT } from "../data/site";
         <div class="dom-card chunky">
           <p class="eyebrow dom-card__eyebrow">Wholesale</p>
           <p class="display dom-card__name">{CONTACT.wholesaleName}</p>
-          <a class="dom-card__email" href={`mailto:${CONTACT.wholesaleEmail}`}>{CONTACT.wholesaleEmail}</a>
+          <a class="dom-card__email" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
           <Tiger class="dom-card__tiger" />
         </div>
         <div class="details__block">
@@ -94,7 +94,7 @@ import { CONTACT } from "../data/site";
         </div>
         <div class="details__block">
           <h2 class="eyebrow details__label">General enquiries</h2>
-          <a class="details__email" href={`mailto:${CONTACT.generalEmail}`}>{CONTACT.generalEmail}</a>
+          <a class="details__email" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
         </div>
       </aside>
     </div>

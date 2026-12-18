@@ -7,8 +7,7 @@ export const NAV = [
 
 export const CONTACT = {
   wholesaleName: "Dom",
-  wholesaleEmail: "dom@malincofoods.co.za",
-  generalEmail: "info@flamingthai.co.za",
+  email: "info@malincofoods.co.za",
   phoneDisplay: "021 701 0640",
   phoneHref: "tel:+27217010640",
   officeHours: "08:00 – 16:00",
@@ -23,4 +22,4 @@ export const SOCIAL = [
   // TikTok: the brand's own account isn't known yet (TODO.md).
 ] as const;
 
-export const STOCKISTS = ["Checkers", "Pick n Pay", "Spar", "Food Lover’s Market", "Makro"] as const;
+export const STOCKISTS = ["Checkers", "Pick n Pay", "Spar", "Food Lover’s Market", "Makro", "Walmart"] as const;

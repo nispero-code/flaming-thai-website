@@ -10,7 +10,7 @@ import backyardFarmsLogo from "../assets/brand/backyard-farms-logo.jpg";
 import backyardFarmsGrower from "../assets/story/backyard-farms-grower.jpg";
 
 const GALLERY = [
-  { image: farmRows, alt: "Rows of chilli plants on the West Coast farm, with mountains behind", grow: 5 },
+  { image: farmRows, alt: "Rows of chilli plants on a smallholding, with mountains behind", grow: 5 },
   { image: youngPlant, alt: "A young chilli plant in the soil", grow: 2.6 },
   { image: chilliField, alt: "A field of chilli plants in full leaf", grow: 4 },
 ];
@@ -25,11 +25,11 @@ const GALLERY = [
 
   <section class="story story--farm" aria-labelledby="farm-heading">
     <div class="story__inner wrap">
-      <Image class="story__photo story__photo--farm" src={chilliPlants} alt="Chilli plants heavy with red chillies on the family farm" widths={[480, 640, 960]} sizes="(max-width: 960px) 92vw, 640px" />
+      <Image class="story__photo story__photo--farm" src={chilliPlants} alt="Chilli plants heavy with red chillies" widths={[480, 640, 960]} sizes="(max-width: 960px) 92vw, 640px" />
       <div class="story__copy">
         <p class="eyebrow story__eyebrow">Where our chillies grow</p>
-        <h2 class="display story__heading" id="farm-heading">Grown by a family farm on the West Coast</h2>
-        <p class="story__text">Our chillies come from a family of smallholder farmers on the West Coast, who grow table grapes alongside them. They supply us with 10 to 12 tonnes of chillies, and as long as the quality stays high, that volume keeps growing.</p>
+        <h2 class="display story__heading" id="farm-heading">Grown with Backyard Farms</h2>
+        <p class="story__text">Backyard Farms supports Flaming Thai through their smallholder farming programme, which includes farmers on the West Coast as well as community gardens and farms around the Cape Winelands. They are one of several growers our chillies come from.</p>
       </div>
     </div>
     <div class="wrap">
@@ -46,9 +46,9 @@ const GALLERY = [
   <section class="story story--backyard" aria-labelledby="backyard-heading">
     <div class="story__inner story__inner--flip wrap">
       <div class="story__copy">
-        <p class="eyebrow story__eyebrow">Product development</p>
-        <h2 class="display story__heading" id="backyard-heading">Still growing with Backyard Farms</h2>
-        <p class="story__text">We still work with Backyard Farms and their partner farmers in townships and communities around the Western Cape. Their backyard plots are too small to supply the volume our full range needs, so together we use them for product development.</p>
+        <p class="eyebrow story__eyebrow">Backyard Farms</p>
+        <h2 class="display story__heading" id="backyard-heading">The more sauce we sell, the more chillies we grow</h2>
+        <p class="story__text">Backyard Farms is a social enterprise that started during the 2020 Covid-19 lockdown. It works with women from the communities and townships around the Western Cape, who farm chillies on their own plots, and buys their harvests. Flaming Thai is part of its ‘Family of Flavour’, and every bottle sold helps bring more growing partners into the programme, with a focus on female-run, community and smallholder farms.</p>
         <Image class="story__logo" src={backyardFarmsLogo} alt="Backyard Farms. Uplifting lives, uplifting flavour." widths={[300, 600]} sizes="300px" />
       </div>
       <Image class="story__photo story__photo--backyard" src={backyardFarmsGrower} alt="A smiling Backyard Farms grower in a blue work jacket, holding a watering can" widths={[480, 560, 840, 1120]} sizes="(max-width: 960px) 92vw, 560px" />

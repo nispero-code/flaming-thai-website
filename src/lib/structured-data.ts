@@ -14,7 +14,7 @@ export function organization(site: URL, logo: string): JsonLd {
     name: "Flaming Thai",
     url: absolute("/", site),
     logo: absolute(logo, site),
-    email: CONTACT.generalEmail,
+    email: CONTACT.email,
     telephone: CONTACT.phoneHref.replace("tel:", ""),
     address: {
       "@type": "PostalAddress",
