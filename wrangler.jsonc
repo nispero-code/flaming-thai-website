@@ -19,7 +19,7 @@
   "vars": {
     // Who receives wholesale enquiries, and who the mails come from.
     "WHOLESALE_TO": "info@malincofoods.co.za",
-    // Sent through Resend; flamingthai.co.za is verified there with records at GoDaddy (TODO.md).
+    // Sent through Resend; flamingthai.co.za is verified there with records at GoDaddy.
     "MAIL_FROM": "Flaming Thai website <website@flamingthai.co.za>"
   },
   // Newsletter sign-ups. Schema in migrations/, applied by CI before each deploy.

@@ -6,7 +6,6 @@ The marketing site for Flaming Thai hot sauces: homepage, recipes, our story, an
 - **Cloudflare Workers** serves it. Pages and images come straight from the asset store; only `/api/*` runs code (`worker/index.ts`).
 - **Forms** post to the Worker, which checks Cloudflare Turnstile, rate-limits per IP and validates every field. A wholesale enquiry is emailed through Resend (as `website@flamingthai.co.za`) with the visitor's address as Reply-To; a newsletter sign-up is stored in Cloudflare D1 (SQLite).
 
-Outstanding content and launch steps are in [TODO.md](TODO.md).
 
 ## Develop
 
@@ -75,4 +74,14 @@ In GitHub, create a `production` environment restricted to the `main` branch. Gi
 
 On each deploy, CI decrypts `.env.prod.enc`, refuses empty values or a Turnstile test key, builds, uploads `TURNSTILE_SECRET_KEY` as a Worker secret, and deploys. Pull requests build with Turnstile's public test key and never see a secret.
 
-Until launch the site sends `noindex` and a blocking `robots.txt`. At launch, set `PUBLIC_INDEXABLE=true` in `.env.prod`, re-encrypt and push.
+`PUBLIC_INDEXABLE` in `.env.prod` controls indexing: `false` sends `noindex` and a blocking `robots.txt`. It is `true` since launch.
+
+## Hosting
+
+Live since 2026-12-18 at https://www.flamingthai.co.za. The domain's DNS stays at GoDaddy (Malinco's account); the site runs on Cloudflare account roger@nispero.co.
+
+- `www.flamingthai.co.za` is a Cloudflare for SaaS custom hostname on the `nispero.co` zone. Fallback origin `flamingthai-origin.nispero.co` (AAAA `100::`, proxied).
+- The Worker route `www.flamingthai.co.za/*` on the `nispero.co` zone was created through the API and is **not** in `wrangler.jsonc`: the CI token has no Workers Routes permission. Don't delete it.
+- `workers_dev` is off, so the workers.dev copy returns 404. "Always Use HTTPS" is on for the zone.
+- At GoDaddy: `www` CNAME to `flamingthai-origin.nispero.co`, the `_cf-custom-hostname.www` TXT record (the two `_acme-challenge.www` TXT records are no longer needed: the certificate renews by HTTP validation since launch), Resend's sending records, and the bare `flamingthai.co.za` forwarded (301) to https://www. Other Flaming Thai domains forward there too.
+- Google Search Console: property for www, sitemap `https://www.flamingthai.co.za/sitemap-index.xml`.

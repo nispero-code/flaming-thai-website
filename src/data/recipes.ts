@@ -45,7 +45,7 @@ export interface Recipe {
   intro: string | null;
   /** As written on the recipe, e.g. "2" or "4 to 6 as a snack". */
   serves: string | null;
-  /** Ingredients and method come together; null until Flaming Thai supplies the recipe (TODO.md). */
+  /** Ingredients and method come together; null until Flaming Thai supplies the recipe */
   method: { ingredients: readonly IngredientGroup[]; steps: readonly string[]; tip: string | null } | null;
   tint: Tone;
   sticker: string | null;

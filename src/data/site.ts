@@ -19,7 +19,6 @@ export const CONTACT = {
 
 export const SOCIAL = [
   { label: "Instagram", href: "https://www.instagram.com/flaming_thai/" },
-  // TikTok: the brand's own account isn't known yet (TODO.md).
 ] as const;
 
 export const STOCKISTS = ["Checkers", "Pick n Pay", "Spar", "Food Lover’s Market", "Makro", "Walmart"] as const;
